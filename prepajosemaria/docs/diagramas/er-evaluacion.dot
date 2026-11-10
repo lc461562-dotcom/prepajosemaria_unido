@@ -1,0 +1,72 @@
+graph CHEN {
+  graph [overlap=false, splines=true, sep="+22", esep="+12", pad=0.3, bgcolor="white",
+         fontname="Liberation Sans", label=<
+<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1">
+    <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="22" COLOR="#0E2B4A"><B>Modelo entidad-relación · Evaluación y asistencia</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10" COLOR="#51657A">Rectángulo = entidad · Óvalo = atributo · Rombo = relación · Letra = cardinalidad</FONT></TD></TR>
+  </TABLE>
+         >, labelloc=t, labeljust=l, fontcolor="#0E2B4A"];
+  node  [fontname="Liberation Sans", fontsize=10];
+  edge  [fontname="Liberation Sans"];
+  PERIODO [label="PERIODO_EVALUACION", shape=box, style="rounded,filled", fillcolor="#E6F5FA", color="#2076A8", penwidth=1.4, fontsize=13];
+  PERIODO__id [label="id", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  PERIODO__nombre [label="nombre", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  PERIODO__tipo [label="tipo", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  PERIODO__orden [label="orden", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  PERIODO__fecha_inicio [label="fecha_inicio", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  PERIODO__fecha_fin [label="fecha_fin", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  CALIFICACION [label="CALIFICACION", shape=box, style="rounded,filled", fillcolor="#E6F5FA", color="#2076A8", penwidth=1.4, fontsize=13];
+  CALIFICACION__id [label="id", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  CALIFICACION__valor [label="valor", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  CALIFICACION__comentario [label="comentario", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  CALIFICACION__creado_en [label="creado_en", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  ASISTENCIA [label="ASISTENCIA", shape=box, style="rounded,filled", fillcolor="#E6F5FA", color="#2076A8", penwidth=1.4, fontsize=13];
+  ASISTENCIA__id [label="id", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  ASISTENCIA__fecha [label="fecha", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  ASISTENCIA__estado [label="estado", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  ASISTENCIA__observacion [label="observacion", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  ASISTENCIA__creado_en [label="creado_en", shape=ellipse, style="filled", fillcolor="#FFFFFF", color="#BFD6E6", fontsize=9.5, penwidth=0.9];
+  CICLO [label="CICLO_ESCOLAR", shape=box, style="rounded,dashed,filled", fillcolor="#F2F4F6", color="#51657A", fontcolor="#51657A", penwidth=1.1];
+  ALUMNO [label="ALUMNO", shape=box, style="rounded,dashed,filled", fillcolor="#F2F4F6", color="#51657A", fontcolor="#51657A", penwidth=1.1];
+  ASIGNACION [label="ASIGNACION", shape=box, style="rounded,dashed,filled", fillcolor="#F2F4F6", color="#51657A", fontcolor="#51657A", penwidth=1.1];
+  PERFIL [label="PERFIL", shape=box, style="rounded,dashed,filled", fillcolor="#F2F4F6", color="#51657A", fontcolor="#51657A", penwidth=1.1];
+  R0 [label="define", shape=diamond, style="filled", fillcolor="#F7E8C6", color="#B8860B", fontsize=9.5, penwidth=1.1, margin="0.02,0.01"];
+  R1 [label="evalúa", shape=diamond, style="filled", fillcolor="#F7E8C6", color="#B8860B", fontsize=9.5, penwidth=1.1, margin="0.02,0.01"];
+  R2 [label="obtiene", shape=diamond, style="filled", fillcolor="#F7E8C6", color="#B8860B", fontsize=9.5, penwidth=1.1, margin="0.02,0.01"];
+  R3 [label="agrupa", shape=diamond, style="filled", fillcolor="#F7E8C6", color="#B8860B", fontsize=9.5, penwidth=1.1, margin="0.02,0.01"];
+  R4 [label="captura", shape=diamond, style="filled", fillcolor="#F7E8C6", color="#B8860B", fontsize=9.5, penwidth=1.1, margin="0.02,0.01"];
+  R5 [label="pasa lista", shape=diamond, style="filled", fillcolor="#F7E8C6", color="#B8860B", fontsize=9.5, penwidth=1.1, margin="0.02,0.01"];
+  R6 [label="acumula", shape=diamond, style="filled", fillcolor="#F7E8C6", color="#B8860B", fontsize=9.5, penwidth=1.1, margin="0.02,0.01"];
+  R7 [label="captura", shape=diamond, style="filled", fillcolor="#F7E8C6", color="#B8860B", fontsize=9.5, penwidth=1.1, margin="0.02,0.01"];
+  PERIODO -- PERIODO__id [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  PERIODO -- PERIODO__nombre [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  PERIODO -- PERIODO__tipo [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  PERIODO -- PERIODO__orden [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  PERIODO -- PERIODO__fecha_inicio [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  PERIODO -- PERIODO__fecha_fin [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  CALIFICACION -- CALIFICACION__id [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  CALIFICACION -- CALIFICACION__valor [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  CALIFICACION -- CALIFICACION__comentario [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  CALIFICACION -- CALIFICACION__creado_en [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  ASISTENCIA -- ASISTENCIA__id [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  ASISTENCIA -- ASISTENCIA__fecha [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  ASISTENCIA -- ASISTENCIA__estado [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  ASISTENCIA -- ASISTENCIA__observacion [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  ASISTENCIA -- ASISTENCIA__creado_en [dir=none, color="#8FA6BC", penwidth=0.8, len=0.7];
+  CICLO -- R0 [dir=none, color="#51657A", penwidth=1.2, len=1.5, taillabel="1", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  R0 -- PERIODO [dir=none, color="#51657A", penwidth=1.2, len=1.5, headlabel="N", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  ASIGNACION -- R1 [dir=none, color="#51657A", penwidth=1.2, len=1.5, taillabel="1", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  R1 -- CALIFICACION [dir=none, color="#51657A", penwidth=1.2, len=1.5, headlabel="N", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  ALUMNO -- R2 [dir=none, color="#51657A", penwidth=1.2, len=1.5, taillabel="1", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  R2 -- CALIFICACION [dir=none, color="#51657A", penwidth=1.2, len=1.5, headlabel="N", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  PERIODO -- R3 [dir=none, color="#51657A", penwidth=1.2, len=1.5, taillabel="1", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  R3 -- CALIFICACION [dir=none, color="#51657A", penwidth=1.2, len=1.5, headlabel="N", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  PERFIL -- R4 [dir=none, color="#51657A", penwidth=1.2, len=1.5, taillabel="1", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  R4 -- CALIFICACION [dir=none, color="#51657A", penwidth=1.2, len=1.5, headlabel="N", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  ASIGNACION -- R5 [dir=none, color="#51657A", penwidth=1.2, len=1.5, taillabel="1", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  R5 -- ASISTENCIA [dir=none, color="#51657A", penwidth=1.2, len=1.5, headlabel="N", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  ALUMNO -- R6 [dir=none, color="#51657A", penwidth=1.2, len=1.5, taillabel="1", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  R6 -- ASISTENCIA [dir=none, color="#51657A", penwidth=1.2, len=1.5, headlabel="N", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  PERFIL -- R7 [dir=none, color="#51657A", penwidth=1.2, len=1.5, taillabel="1", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+  R7 -- ASISTENCIA [dir=none, color="#51657A", penwidth=1.2, len=1.5, headlabel="N", labeldistance=1.8, fontsize=9, fontcolor="#0E2B4A"];
+}

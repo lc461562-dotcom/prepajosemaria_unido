@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso a Control escolar | Preparatoria José María Morelos y Pavón</title>
+  <link rel="stylesheet" href="../css/estilos.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="portal">
+
+  <header class="encabezado">
+    <div class="contenedor barra">
+      <a href="../index.html" class="marca">
+        <img src="../img/logos/logo-incorporadas.png" alt="Logo de la preparatoria">
+        <span><strong>José María Morelos y Pavón</strong><small>Control escolar</small></span>
+      </a>
+      <a href="../index.html" class="volver">← Volver al sitio</a>
+    </div>
+  </header>
+
+  <main class="portal-main">
+
+    <!-- Acceso con Supabase Auth: correo y contraseña de la cuenta institucional.
+         El perfil (alumno, docente, administrativo) NO se elige aquí:
+         lo decide la base de datos según la cuenta. -->
+    <form class="portal-tarjeta" id="formulario-acceso" novalidate>
+      <h1>Control escolar</h1>
+      <p class="subtitulo-portal">Ingresa con tu cuenta institucional.</p>
+
+      <p class="portal-error" id="error-acceso" role="alert" hidden></p>
+
+      <label for="correo">Correo institucional</label>
+      <input type="email" id="correo" name="correo" autocomplete="username"
+             inputmode="email" spellcheck="false" required>
+
+      <label for="clave">Contraseña</label>
+      <input type="password" id="clave" name="clave" autocomplete="current-password" required>
+
+      <button type="submit" class="boton" id="boton-entrar">Iniciar sesión</button>
+
+      <p class="portal-ayuda">
+        <a href="../contacto.html">¿Olvidaste tu contraseña o no tienes cuenta?</a>
+      </p>
+    </form>
+
+  </main>
+
+  <footer class="portal-pie">
+    <a href="../docs/politicaPrivacidad.pdf" target="_blank">Aviso de privacidad</a> ·
+    <a href="../docs/avisoLegal.pdf" target="_blank">Aviso legal</a> ·
+    <a href="../contacto.html">Soporte</a>
+  </footer>
+
+  <script src="../js/vendor/supabase-js.min.js"></script>
+  <script src="../js/supabase-cliente.js"></script>
+  <script src="acceso.js"></script>
+</body>
+</html>

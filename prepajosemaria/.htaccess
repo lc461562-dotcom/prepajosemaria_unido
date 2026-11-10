@@ -1,0 +1,29 @@
+# ============================================================================
+#  Configuración de Apache para el sitio y el portal
+#
+#  El portal es PHP: necesita Apache (XAMPP o el hosting) con PHP 8.1 o más.
+#  Estas reglas evitan que se sirvan archivos internos.
+# ============================================================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # No bloquear los retos de Let's Encrypt.
+  RewriteCond %{REQUEST_URI} !/\.well-known/
+  RewriteRule (^|/)\. - [F,L]
+
+  # Código interno y prototipo anterior del portal.
+  RewriteRule ^(supabase|portal/app|portal-js)(/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "\.(sql|env|ini|log|bak|orig)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
