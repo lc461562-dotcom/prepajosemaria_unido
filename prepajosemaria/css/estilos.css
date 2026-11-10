@@ -446,6 +446,8 @@ html:not(.js) .tab-panel { margin-bottom: 28px; }
 .ideas-4 { grid-template-columns: repeat(4, 1fr); }
 .ideas li { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--borde); }
 .ideas .emoji { font-size: 1.7rem; line-height: 1.2; flex-shrink: 0; }
+.ideas .instalaciones-icono { display: block; width: 32px; height: 32px; flex: 0 0 32px; }
+.ideas .instalaciones-icono img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .ideas-columnas > li > img { width: 20px; height: 20px; flex: 0 0 20px; filter: brightness(0) saturate(100%) invert(16%) sepia(25%) saturate(1498%) hue-rotate(169deg) brightness(93%) contrast(96%); }
 .ideas h3 { font-size: 1.08rem; margin-bottom: 2px; font-family: var(--fuente); }
 .ideas p  { color: var(--texto-suave); font-size: 0.95rem; }
@@ -903,7 +905,7 @@ body.portal { background: linear-gradient(135deg, var(--fondo-suave), var(--fond
 .identidad-filosofia-textos h3 { margin-bottom: 8px; color: var(--texto-titulo); font-size: 1.45rem; }
 .identidad-filosofia-textos p { max-width: 64ch; margin-bottom: 8px; color: var(--texto-suave); }
 .identidad-lista li { padding-top: 3px; padding-bottom: 3px; line-height: 1.45; }
-.identidad-filosofia-separador { margin: 19px 0; border: 0; border-top: 1px solid var(--borde); }
+.identidad-filosofia-separador { margin: 19px 0; border: 0; border-top: 2px solid var(--linea-acento); }
 @media (max-width: 860px) {
   .identidad-filosofia-layout { grid-template-columns: 1fr; gap: 28px; }
   .identidad-filosofia-foto img { height: clamp(280px, 54vw, 420px); }
