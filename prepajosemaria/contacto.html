@@ -64,71 +64,66 @@
       </div>
     </section>
 
-    <!-- APARTAR LUGAR (dos columnas: info a la izquierda, formulario a la derecha) -->
+    <!-- APARTAR LUGAR -->
     <section id="apartar-lugar" class="banda banda-suave">
-      <div class="contenedor contacto">
-        <div class="contacto-info">
-          <div class="contacto-logo">
-            <img src="img/logos/logo-morelos.jpeg" alt="Logo de la preparatoria">
-            <span class="etiqueta">Registro de aspirantes</span>
-          </div>
+      <div class="contenedor contacto contacto-solicitud">
+        <div class="contacto-intro">
           <h2>¡Deja tus datos y asegura tu lugar!</h2>
           <p>Completa el formulario con los datos del aspirante y un asesor se pondrá en contacto contigo para confirmar tu lugar y explicarte los siguientes pasos del proceso de admisión.</p>
           <p>Si antes quieres conocer el proceso completo, consulta la sección de <a href="aspirantes.html">Aspirantes</a>.</p>
-          <img class="foto" src="img/portada/estudiantes-balcon.jpeg" alt="Estudiantes de la preparatoria" style="object-position:center 42%;">
         </div>
         <!-- IMPORTANTE: los atributos name="" son los nombres que recibe contacto.php.
              Si los cambias aquí, cámbialos también en contacto.php. -->
-      <form class="form-panel" id="form-contacto" action="contacto.php" method="post">
-        <label for="nombre">Nombre del candidato</label>
-        <input type="text" id="nombre" name="nombre" placeholder="Nombre del candidato" required>
+        <form class="form-panel" id="form-contacto" action="contacto.php" method="post">
+          <label for="nombre">Nombre del candidato</label>
+          <input type="text" id="nombre" name="nombre" placeholder="Nombre del candidato" required>
 
-        <label for="apellidos">Apellidos del candidato</label>
-        <input type="text" id="apellidos" name="apellidos" placeholder="Apellidos del candidato" required>
+          <label for="apellidos">Apellidos del candidato</label>
+          <input type="text" id="apellidos" name="apellidos" placeholder="Apellidos del candidato" required>
 
-        <label for="telefono">Teléfono</label>
-        <input type="tel" id="telefono" name="telefono" placeholder="10 dígitos" pattern="[0-9]{10}" title="Escribe 10 dígitos, sin espacios ni guiones" required>
+          <label for="telefono">Teléfono</label>
+          <input type="tel" id="telefono" name="telefono" placeholder="10 dígitos" pattern="[0-9]{10}" title="Escribe 10 dígitos, sin espacios ni guiones" required>
 
-        <label for="correo">Correo electrónico</label>
-        <input type="email" id="correo" name="correo" placeholder="Correo electrónico" required>
+          <label for="correo">Correo electrónico</label>
+          <input type="email" id="correo" name="correo" placeholder="Correo electrónico" required>
 
-        <label for="fecha">Fecha de nacimiento</label>
-        <input type="date" id="fecha" name="fecha_nacimiento" required>
+          <label for="fecha">Fecha de nacimiento</label>
+          <input type="date" id="fecha" name="fecha_nacimiento" required>
 
-        <label for="ciclo">Ciclo escolar de interés</label>
-        <select id="ciclo" name="ciclo" required>
-          <option value="" selected disabled>Ciclo escolar de interés</option>
-          <option value="2026-2027">2026-2027</option>
-          <option value="2027-2028">2027-2028</option>
-        </select>
+          <label for="ciclo">Ciclo escolar de interés</label>
+          <select id="ciclo" name="ciclo" required>
+            <option value="" selected disabled>Ciclo escolar de interés</option>
+            <option value="2026-2027">2026-2027</option>
+            <option value="2027-2028">2027-2028</option>
+          </select>
 
-        <label for="grado">Grado de interés</label>
-        <select id="grado" name="grado" required>
-          <option value="" selected disabled>Grado de interés</option>
-          <option value="1">Primer grado</option>
-          <option value="2">Segundo grado</option>
-          <option value="3">Tercer grado</option>
-        </select>
+          <label for="grado">Grado de interés</label>
+          <select id="grado" name="grado" required>
+            <option value="" selected disabled>Grado de interés</option>
+            <option value="1">Primer grado</option>
+            <option value="2">Segundo grado</option>
+            <option value="3">Tercer grado</option>
+          </select>
 
-        <label for="colegio">Colegio actual</label>
-        <input type="text" id="colegio" name="colegio" placeholder="Colegio actual" required>
+          <label for="colegio">Colegio actual</label>
+          <input type="text" id="colegio" name="colegio" placeholder="Colegio actual" required>
 
-        <!-- Campo trampa para robots: las personas no lo ven; si llega lleno, contacto.php lo descarta. -->
-        <div class="campo-trampa" aria-hidden="true">
-          <label for="sitio_web">No llenar este campo</label>
-          <input type="text" id="sitio_web" name="sitio_web" tabindex="-1" autocomplete="off">
-        </div>
+          <!-- Campo trampa para robots: las personas no lo ven; si llega lleno, contacto.php lo descarta. -->
+          <div class="campo-trampa" aria-hidden="true">
+            <label for="sitio_web">No llenar este campo</label>
+            <input type="text" id="sitio_web" name="sitio_web" tabindex="-1" autocomplete="off">
+          </div>
 
-        <label class="casilla" for="privacidad">
-          <input type="checkbox" id="privacidad" name="privacidad" value="1" required>
-          <span>He leído el <a href="docs/politicaPrivacidad.pdf" target="_blank" rel="noopener">aviso de privacidad</a> y acepto el tratamiento de mis datos.</span>
-        </label>
+          <label class="casilla" for="privacidad">
+            <input type="checkbox" id="privacidad" name="privacidad" value="1" required>
+            <span>He leído el <a href="docs/politicaPrivacidad.pdf" target="_blank" rel="noopener">aviso de privacidad</a> y acepto el tratamiento de mis datos.</span>
+          </label>
 
-        <!-- Aquí aparece el mensaje del script (js/sitio.js) -->
-        <p class="form-mensaje" id="mensaje-formulario" hidden></p>
+          <!-- Aquí aparece el mensaje del script (js/sitio.js) -->
+          <p class="form-mensaje" id="mensaje-formulario" hidden></p>
 
-        <button type="submit" class="boton-accion">Apartar Lugar</button>
-      </form>
+          <button type="submit" class="boton-accion">Apartar Lugar</button>
+        </form>
       </div>
     </section>
 

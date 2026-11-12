@@ -533,6 +533,12 @@ html:not(.js) .tab-panel { margin-bottom: 28px; }
    12. FORMULARIOS  (apartar lugar y contacto)
    ========================================================================== */
 .contacto { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+.contacto-solicitud { display: block; }
+.contacto-intro { max-width: 900px; margin: 0 auto 28px; text-align: center; }
+.contacto-intro h2 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.12; margin-bottom: 14px; color: var(--texto-titulo); }
+.contacto-intro p { max-width: 76ch; margin: 0 auto 12px; color: var(--texto-suave); font-size: clamp(1rem, 1.5vw, 1.2rem); }
+.contacto-intro a { color: var(--texto-enlace); text-decoration: underline; }
+.contacto-solicitud .form-panel { width: min(760px, 100%); margin: 0 auto; }
 .contacto-info .contacto-logo { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
 .contacto-info .contacto-logo img { height: 80px; width: auto; max-width: 160px; object-fit: contain; border: 1px solid var(--borde); border-radius: var(--logo-radio); background: var(--fondo-superficie); }
 .contacto-info .etiqueta { font-size: 1.05rem; color: var(--texto-suave); }
