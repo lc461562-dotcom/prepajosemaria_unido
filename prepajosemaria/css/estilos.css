@@ -917,7 +917,7 @@ body.portal { background: linear-gradient(135deg, var(--fondo-suave), var(--fond
 .navegacion-flotante {
   position: fixed;
   right: clamp(16px, 3vw, 36px);
-  bottom: clamp(16px, 3vh, 30px);
+  bottom: clamp(82px, 10vh, 104px);
   z-index: 80;
   color: #fff;
   font-family: inherit;
@@ -1010,7 +1010,7 @@ body.portal { background: linear-gradient(135deg, var(--fondo-suave), var(--fond
   color: #f0d28e;
 }
 @media (max-width: 575px) {
-  .navegacion-flotante { right: 14px; bottom: 16px; }
+  .navegacion-flotante { right: 14px; bottom: 82px; }
   .navegacion-flotante summary { min-height: 48px; padding: 0 16px; gap: 15px; font-size: .87rem; }
   .navegacion-flotante-menu { min-width: 210px; max-height: 58vh; }
 }
