@@ -123,15 +123,16 @@ if ($salud['status'] === 200) {
 
 /* 4. Tablas (con la llave pública; RLS devuelve [] sin sesión, y eso es lo correcto) */
 echo PHP_EOL . "4. Base de datos instalada" . PHP_EOL;
-foreach (['perfiles' => ['id', '0001-0002'], 'alumnos' => ['persona_id', '0001-0002'], 'aspirantes' => ['id', '0003/0006'], 'intentos_login' => ['id', '0005']] as $tabla => [$columna, $migracion]) {
+foreach (['perfiles' => ['id', '0001-0002'], 'alumnos' => ['persona_id', '0001-0002'], 'aspirantes' => ['id', '0003/0006'], 'intentos_login' => ['id', '0005'], 'colonias' => ['id', '0010']] as $tabla => [$columna, $migracion]) {
     $r = sb_rest('GET', $tabla, ['select' => $columna, 'limit' => 1]);
     $codigo = is_array($r['data']) ? (string) ($r['data']['code'] ?? '') : '';
 
     if ($r['status'] === 200) {
         linea('ok', "Tabla $tabla existe (migración $migracion).");
     } elseif ($r['status'] === 404 || $codigo === 'PGRST205' || $codigo === '42P01') {
-        linea($tabla === 'intentos_login' ? 'aviso' : 'mal',
-            "Tabla $tabla NO existe en este proyecto → ejecuta supabase/instalacion-completa.sql (o actualizar-base.sql) en el SQL Editor.");
+        linea($tabla === 'intentos_login' ? 'aviso' : 'mal', $tabla === 'colonias'
+            ? 'La base no tiene la versión normalizada → ejecuta base-de-datos/01_esquema.sql (o, para conservar datos, base-de-datos/opcional/0010_conservar_datos.sql). Ver docs/instalacion.md.'
+            : "Tabla $tabla NO existe en este proyecto → ejecuta base-de-datos/01_esquema.sql y 02_catalogos.sql en el SQL Editor (ver docs/instalacion.md).");
     } elseif ($r['status'] === 401 || $r['status'] === 403 || $codigo === '42501') {
         linea('ok', "Tabla $tabla existe y está protegida (sin sesión no se puede leer: es lo esperado).");
     } else {
@@ -147,7 +148,7 @@ if ($servicio !== '') {
         $total = count($r['data']);
         linea('ok', "La llave secreta funciona. Perfiles encontrados: $total" . ($total === 50 ? ' (o más)' : '') . '.');
         if ($total === 0) {
-            linea('aviso', 'No hay ningún perfil: una cuenta de Authentication sin fila en «perfiles» NO puede entrar. Ver supabase/README.md, «Ligar cuentas».');
+            linea('aviso', 'No hay ningún perfil: una cuenta de Authentication sin fila en «perfiles» NO puede entrar. Ver docs/instalacion.md, «Crear el primer administrador».');
         } else {
             $roles = array_count_values(array_map(static fn($p) => (string) ($p['rol'] ?? '?'), $r['data']));
             linea('info', 'Roles: ' . json_encode($roles, JSON_UNESCAPED_UNICODE));

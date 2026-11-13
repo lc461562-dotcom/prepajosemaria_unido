@@ -67,8 +67,8 @@ $nombre_usuario = $usuario !== null
       </section>
     </div>
     <p class="demo-pie">
-      <a href="../docs/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a> ·
-      <a href="../docs/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a> ·
+      <a href="../archivos/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a> ·
+      <a href="../archivos/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a> ·
       <a href="../contacto.html">Soporte</a>
     </p>
   </main>
@@ -88,8 +88,8 @@ $nombre_usuario = $usuario !== null
   </main>
 
   <footer class="portal-pie">
-    <a href="../docs/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a> ·
-    <a href="../docs/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a> ·
+    <a href="../archivos/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a> ·
+    <a href="../archivos/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a> ·
     <a href="../contacto.html">Soporte</a>
     <span class="portal-copyright">© 2026 Preparatoria José María Morelos y Pavón</span>
   </footer>

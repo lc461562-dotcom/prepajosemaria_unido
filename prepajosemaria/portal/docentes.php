@@ -11,7 +11,7 @@ require __DIR__ . '/app/altas.php';
 header('Cache-Control: no-store');
 
 $resultado = '';
-$v = ['nombre' => '', 'apellidos' => '', 'correo' => '', 'cedula' => '', 'area' => ''];
+$v = ['nombre' => '', 'apellido_paterno' => '', 'apellido_materno' => '', 'correo' => '', 'cedula' => '', 'area' => ''];
 
 if (portal_validar_post()) {
     if (!servicio_listo()) {
@@ -51,14 +51,14 @@ foreach (($pr['status'] === 200 && is_array($pr['data']) ? $pr['data'] : []) as 
 }
 
 $r = sb_rest('GET', 'docentes', [
-    'select' => 'persona_id,cedula,activo,areas(nombre),personas(nombre,apellidos,correo)',
+    'select' => 'persona_id,cedula,activo,areas(nombre),personas(nombre,apellido_paterno,apellido_materno,correo)',
     'order'  => 'creado_en.asc',
 ], null, $token);
 
 $filas = '';
 foreach (($r['status'] === 200 && is_array($r['data']) ? $r['data'] : []) as $d) {
     $p = is_array($d['personas'] ?? null) ? $d['personas'] : [];
-    $filas .= '<tr><td>' . e(trim(($p['apellidos'] ?? '') . ', ' . ($p['nombre'] ?? ''), ', ')) . '</td>'
+    $filas .= '<tr><td>' . e(trim(apellidos_de($p) . ', ' . ($p['nombre'] ?? ''), ', ')) . '</td>'
         . '<td>' . e($p['correo'] ?? '—') . '</td><td>' . e($d['areas']['nombre'] ?? '—') . '</td>'
         . '<td>' . e($d['cedula'] ?? '—') . '</td>'
         . '<td>' . (!servicio_listo() ? '' : (isset($con_cuenta[(string) $d['persona_id']])
@@ -83,7 +83,8 @@ foreach (($ar['status'] === 200 && is_array($ar['data']) ? $ar['data'] : []) as 
 $form = !servicio_listo() ? '<p class="aviso aviso-error">Falta <code>SUPABASE_SERVICE_KEY</code> en <code>portal/.env</code> para dar de alta cuentas.</p>'
     : '<form method="post" action="docentes.php" class="formulario-portal formulario-doble" autocomplete="off">' . csrf_campo()
     . campo_form('nombre', 'Nombre(s) *', $v['nombre'], 'text', 'required maxlength="120"')
-    . campo_form('apellidos', 'Apellidos *', $v['apellidos'], 'text', 'required maxlength="120"')
+    . campo_form('apellido_paterno', 'Apellido paterno *', $v['apellido_paterno'], 'text', 'required maxlength="120"')
+    . campo_form('apellido_materno', 'Apellido materno', $v['apellido_materno'], 'text', 'maxlength="120"')
     . campo_form('correo', 'Correo (será su usuario) *', $v['correo'], 'email', 'required maxlength="120"')
     . campo_form('cedula', 'Cédula profesional', $v['cedula'], 'text', 'maxlength="20"')
     . select_form('area', 'Área', $areas, $v['area'])

@@ -20,7 +20,7 @@ function columna_canonica(string $t): string
     $n = columna_normalizada($t);
     $alias = [
         'fecha_de_nacimiento' => 'fecha_nacimiento', 'nacimiento' => 'fecha_nacimiento',
-        'apellido' => 'apellidos', 'nombres' => 'nombre', 'correo_electronico' => 'correo', 'email' => 'correo',
+        'apellido' => 'apellidos', 'paterno' => 'apellido_paterno', 'primer_apellido' => 'apellido_paterno', 'materno' => 'apellido_materno', 'segundo_apellido' => 'apellido_materno', 'tutor_paterno' => 'tutor_apellido_paterno', 'tutor_materno' => 'tutor_apellido_materno', 'nombres' => 'nombre', 'correo_electronico' => 'correo', 'email' => 'correo',
         'semestre_grupo' => 'grupo', 'telefono_tutor' => 'tutor_telefono', 'nombre_tutor' => 'tutor_nombre',
         'apellidos_tutor' => 'tutor_apellidos', 'parentesco_tutor' => 'parentesco', 'matricula_alumno' => 'matricula', 'celular' => 'telefono', 'telefono_alumno' => 'telefono', 'codigo_postal' => 'cp', 'c_p' => 'cp', 'numero_exterior' => 'numero', 'domicilio' => 'calle',
     ];

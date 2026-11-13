@@ -124,6 +124,12 @@ function es_uuid(string $valor): bool
     );
 }
 
+/** «Paterno Materno» a partir de una fila de personas (desde 0010 son dos columnas). */
+function apellidos_de(array $persona): string
+{
+    return trim(($persona['apellido_paterno'] ?? '') . ' ' . ($persona['apellido_materno'] ?? ''));
+}
+
 /** Etiqueta legible de un rol. */
 function nombre_rol(string $rol): string
 {

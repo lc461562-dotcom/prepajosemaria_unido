@@ -135,7 +135,7 @@ function sb_perfil(string $token, string $usuario_id): ?array
         'GET',
         'perfiles',
         [
-            'select' => 'rol,persona_id,activo,debe_cambiar_password,personas(nombre,apellidos)',
+            'select' => 'rol,persona_id,activo,debe_cambiar_password,personas(nombre,apellido_paterno,apellido_materno)',
             'id'     => 'eq.' . $usuario_id,
             'limit'  => 1,
         ],
@@ -159,7 +159,7 @@ function sb_perfil(string $token, string $usuario_id): ?array
         'activo'     => (bool) ($fila['activo'] ?? false),
         'cambiar_clave' => (bool) ($fila['debe_cambiar_password'] ?? false),
         'nombre'     => (string) ($persona['nombre'] ?? ''),
-        'apellidos'  => (string) ($persona['apellidos'] ?? ''),
+        'apellidos'  => apellidos_de($persona),
     ];
 }
 

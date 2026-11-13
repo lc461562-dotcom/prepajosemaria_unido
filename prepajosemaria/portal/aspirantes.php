@@ -38,7 +38,7 @@ if ($id !== '' && portal_validar_post()) {
 
 /* ---- Detalle ---- */
 if ($id !== '') {
-    $r = sb_rest('GET', 'aspirantes', ['select' => '*', 'id' => 'eq.' . $id, 'limit' => 1], null, $token);
+    $r = sb_rest('GET', 'vista_aspirantes', ['select' => '*', 'id' => 'eq.' . $id, 'limit' => 1], null, $token);
     if ($r['status'] !== 200 || empty($r['data'][0])) {
         flash('error', 'No se encontró al aspirante.');
         redirigir('aspirantes.php');
@@ -51,7 +51,9 @@ if ($id !== '') {
         . dato('Teléfono', $a['telefono'] ?? '') . dato('Correo', $a['correo'] ?? '')
         . dato('Fecha de nacimiento', fecha_mx($a['fecha_nacimiento'] ?? null))
         . dato('Ciclo / grado de interés', ($a['ciclo_interes'] ?? '—') . (!empty($a['grado_interes']) ? ' · ' . $a['grado_interes'] . '°' : ''))
-        . dato('Colegio de procedencia', $a['colegio'] ?? '') . dato('Mensaje', $a['mensaje'] ?? '')
+        . dato('Colegio de procedencia', $a['colegio'] ?? '')
+        . dato('Tutor', trim(($a['tutor_nombre'] ?? '') . (!empty($a['tutor_telefono']) ? ' · ' . $a['tutor_telefono'] : '')))
+        . dato('Mensaje', $a['mensaje'] ?? '')
         . '</dl>';
 
     $form = '<form method="post" action="aspirantes.php" class="formulario-portal">' . csrf_campo()
@@ -82,7 +84,7 @@ if ($limpia !== '') {
     $consulta['or'] = '(nombre.ilike.*' . $limpia . '*,apellidos.ilike.*' . $limpia . '*,telefono.ilike.*' . $limpia . '*,folio.ilike.*' . $limpia . '*)';
 }
 
-$r = sb_rest('GET', 'aspirantes', $consulta, null, $token);
+$r = sb_rest('GET', 'vista_aspirantes', $consulta, null, $token);
 $filas = '';
 foreach (($r['status'] === 200 && is_array($r['data']) ? $r['data'] : []) as $a) {
     $filas .= '<tr><td>' . e($a['folio'] ?? '—') . '</td>'

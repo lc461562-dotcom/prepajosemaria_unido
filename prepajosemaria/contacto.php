@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 /**
  * Recibe el formulario «Apartar lugar» de contacto.html y guarda al aspirante
- * en Supabase (tabla `aspirantes`).
+ * en Supabase por medio de la función registrar_aspirante() (migración 0010).
  *
- * Usa la llave pública: la política de seguridad de la tabla solo permite
- * INSERTAR registros nuevos con estado «nuevo» y sin datos internos.
- * La llave secreta (si está configurada) solo se usa para limitar abusos.
+ * Usa la llave pública: el visitante no tiene permiso sobre ninguna tabla; la
+ * función valida los datos, limita a 5 registros por hora por conexión y crea
+ * de una vez la persona, su teléfono y el aspirante.
  */
 
 require __DIR__ . '/portal/app/bootstrap.php';
@@ -35,7 +35,8 @@ if (campo('sitio_web', 50) !== '') {
 }
 
 $nombre = campo('nombre', 80);
-$apellidos = campo('apellidos', 80);
+$paterno = campo('apellido_paterno', 80);
+$materno = campo('apellido_materno', 80);
 $telefono = preg_replace('/\D/', '', campo('telefono', 20)) ?? '';
 $correo = strtolower(campo('correo', 120));
 $nacimiento = campo('fecha_nacimiento', 10);
@@ -43,7 +44,7 @@ $ciclo = campo('ciclo', 9);
 $grado = (int) campo('grado', 1);
 $colegio = campo('colegio', 120);
 
-$valido = $nombre !== '' && $apellidos !== ''
+$valido = $nombre !== '' && $paterno !== ''
     && preg_match('/^\d{10}$/', $telefono)
     && filter_var($correo, FILTER_VALIDATE_EMAIL)
     && fecha_valida($nacimiento) && $nacimiento <= date('Y-m-d') && $nacimiento >= '1990-01-01'
@@ -57,43 +58,33 @@ if (!$valido) {
 }
 
 $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-$ip_valida = filter_var($ip, FILTER_VALIDATE_IP) !== false;
 
-// Límite por conexión: 5 registros por hora (solo si hay llave de servidor).
-if ($ip_valida && (string) config('supabase_service_key', '') !== '') {
-    $desde = gmdate('c', time() - 3600);
-    $r = sb_rest('GET', 'aspirantes', [
-        'select' => 'id', 'ip' => 'eq.' . $ip, 'creado_en' => 'gte.' . $desde, 'limit' => 5,
-    ], null, null, true);
-    if ($r['status'] === 200 && is_array($r['data']) && count($r['data']) >= 5) {
-        volver_a_contacto('error=limite');
-    }
-}
-
-$fila = [
-    'nombre'            => $nombre,
-    'apellidos'         => $apellidos,
-    'telefono'          => $telefono,
-    'correo'            => $correo,
-    'fecha_nacimiento'  => $nacimiento,
-    'ciclo_interes'     => $ciclo,
-    'grado_interes'     => $grado,
-    'colegio'           => $colegio,
-    'origen'            => 'contacto',
-    'estado'            => 'nuevo',
-    'acepta_privacidad' => true,
-    'acepta_privacidad_en' => gmdate('c'),
-    'user_agent'        => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
-];
-if ($ip_valida) {
-    $fila['ip'] = $ip;
-}
-
-// return=minimal: la llave pública puede insertar, pero no leer lo insertado.
-$r = sb_rest('POST', 'aspirantes', [], [$fila], null, false, 'return=minimal');
+$r = sb_rest('POST', 'rpc/registrar_aspirante', [], ['p' => [
+    'nombre'                   => $nombre,
+    'apellido_paterno'         => $paterno,
+    'apellido_materno'         => $materno,
+    'telefono'                 => $telefono,
+    'correo'                   => $correo,
+    'fecha_nacimiento'         => $nacimiento,
+    'ciclo'                    => $ciclo,
+    'grado_interes'            => $grado,
+    'colegio'                  => $colegio,
+    'origen'                   => 'contacto',
+    'acepta_privacidad'        => true,
+    'ip'                       => filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : null,
+    'user_agent'               => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
+]]);
 
 if ($r['status'] >= 200 && $r['status'] < 300) {
     volver_a_contacto('enviado=1');
+}
+
+$codigo = is_array($r['data'] ?? null) ? (string) ($r['data']['code'] ?? '') : '';
+if ($codigo === '54000') {
+    volver_a_contacto('error=limite');
+}
+if ($codigo === '22023') {
+    volver_a_contacto('error=datos');
 }
 
 error_log('portal: contacto.php: ' . http_mensaje($r));

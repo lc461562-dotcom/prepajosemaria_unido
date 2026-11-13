@@ -51,7 +51,7 @@ if ($gid !== '' && portal_validar_post()) {
 /* ---------------------------- Lista ---------------------------- */
 if ($gid === '') {
     $r = sb_rest('GET', 'grupos', [
-        'select' => 'id,semestre,nombre,turno,aula,ciclos_escolares(nombre,activo),alumno_grupo(count)',
+        'select' => 'id,semestre,nombre,turno,aulas(nombre),ciclos_escolares(nombre,activo),alumno_grupo(count)',
         'order'  => 'ciclo_id.desc,semestre.asc,nombre.asc',
     ], null, $token);
 
@@ -61,20 +61,20 @@ if ($gid === '') {
         $n = (int) ($g['alumno_grupo'][0]['count'] ?? 0);
         $filas .= '<tr><td>' . e($g['semestre'] . '° ' . $g['nombre']) . '</td><td>' . e($g['turno']) . '</td>'
             . '<td>' . e($c['nombre'] ?? '') . (!empty($c['activo']) ? ' <span class="etiqueta-activa">activo</span>' : '') . '</td>'
-            . '<td>' . e($g['aula'] ?? '—') . '</td><td class="num">' . $n . '</td>'
+            . '<td>' . e($g['aulas']['nombre'] ?? '—') . '</td><td class="num">' . $n . '</td>'
             . '<td><a class="boton-tabla" href="grupos.php?g=' . e($g['id']) . '">Abrir</a></td></tr>';
     }
 
     $tabla = $filas !== ''
         ? '<div class="tabla-scroll"><table class="tabla-panel"><thead><tr><th>Grupo</th><th>Turno</th><th>Ciclo</th><th>Aula</th><th class="num">Alumnos</th><th></th></tr></thead><tbody>' . $filas . '</tbody></table></div>'
-        : '<p class="panel-vacio">No hay grupos. Se crean desde Supabase (ver supabase/README.md).</p>';
+        : '<p class="panel-vacio">No hay grupos. Se crean desde Supabase (ver docs/instalacion.md).</p>';
 
     portal_render('Grupos y materias', 'grupos', '<div class="contenedor">' . tarjeta('Grupos', $tabla) . '</div>');
 }
 
 /* ---------------------------- Detalle ---------------------------- */
 $g = sb_rest('GET', 'grupos', [
-    'select' => 'id,semestre,nombre,turno,aula,ciclos_escolares(nombre,activo)', 'id' => 'eq.' . $gid, 'limit' => 1,
+    'select' => 'id,semestre,nombre,turno,aulas(nombre),ciclos_escolares(nombre,activo)', 'id' => 'eq.' . $gid, 'limit' => 1,
 ], null, $token);
 
 if ($g['status'] !== 200 || empty($g['data'][0])) {
@@ -84,11 +84,11 @@ if ($g['status'] !== 200 || empty($g['data'][0])) {
 $grupo = $g['data'][0];
 $ciclo = is_array($grupo['ciclos_escolares'] ?? null) ? $grupo['ciclos_escolares'] : [];
 
-$docs = sb_rest('GET', 'docentes', ['select' => 'persona_id,personas(nombre,apellidos)', 'activo' => 'eq.true'], null, $token);
+$docs = sb_rest('GET', 'docentes', ['select' => 'persona_id,personas(nombre,apellido_paterno,apellido_materno)', 'activo' => 'eq.true'], null, $token);
 $opciones_doc = ['' => '— Sin docente —'];
 foreach (($docs['status'] === 200 && is_array($docs['data']) ? $docs['data'] : []) as $d) {
     $p = is_array($d['personas'] ?? null) ? $d['personas'] : [];
-    $opciones_doc[(string) $d['persona_id']] = trim(($p['apellidos'] ?? '') . ', ' . ($p['nombre'] ?? ''), ', ');
+    $opciones_doc[(string) $d['persona_id']] = trim(apellidos_de($p) . ', ' . ($p['nombre'] ?? ''), ', ');
 }
 asort($opciones_doc);
 
@@ -131,6 +131,6 @@ $tabla_al = $lista !== ''
 
 $titulo = $grupo['semestre'] . '° ' . $grupo['nombre'] . ' · ' . $grupo['turno'];
 portal_render($titulo, 'grupos', '<div class="contenedor"><a class="boton-volver" href="grupos.php">← Todos los grupos</a>'
-    . tarjeta($titulo . ' — ciclo ' . ($ciclo['nombre'] ?? ''), '<p class="panel-contexto">' . count($alumnos) . ' alumnos · aula ' . e($grupo['aula'] ?? '—') . '</p>')
+    . tarjeta($titulo . ' — ciclo ' . ($ciclo['nombre'] ?? ''), '<p class="panel-contexto">' . count($alumnos) . ' alumnos · aula ' . e($grupo['aulas']['nombre'] ?? '—') . '</p>')
     . tarjeta('Materias y docentes', $materias)
     . tarjeta('Alumnos', $tabla_al) . '</div>');

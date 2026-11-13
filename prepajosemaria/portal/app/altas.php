@@ -37,6 +37,12 @@ function srv_error(array $r): string
         if (stripos($texto, 'curp') !== false) {
             return 'Ya existe una persona con esa CURP.';
         }
+        if (stripos($texto, 'grupo activo') !== false) {
+            return 'El alumno ya tiene un grupo activo en ese ciclo.';
+        }
+        if (stripos($texto, 'perfiles') !== false) {
+            return 'Esa persona ya tiene una cuenta de acceso.';
+        }
         return 'Ya existe un registro con esos datos.';
     }
     return $texto;
@@ -99,22 +105,39 @@ function auth_admin_clave(string $id, string $clave): bool
     return $r['status'] === 200;
 }
 
-/** Borra una persona (y por cascada lo que cuelga de ella). */
-function persona_borrar(string $id): void
+/** Llama a una función de la base (POST /rest/v1/rpc/…) con la llave de servidor. */
+function srv_rpc(string $funcion, array $parametros): array
 {
-    srv('DELETE', 'personas', ['id' => 'eq.' . $id], null, 'return=minimal');
+    return srv('POST', 'rpc/' . $funcion, [], $parametros);
 }
 
-/** Id de un catálogo por nombre (tipos_telefono, parentescos, areas). */
-function catalogo_id(string $tabla, string $nombre): ?int
+/**
+ * Separa «Ramírez Hernández» en paterno y materno. Mantiene juntas las
+ * partículas: «De la Cruz Pérez» → «De la Cruz» / «Pérez». Es la misma regla
+ * que usó la migración 0010; sirve para archivos que traen una sola columna
+ * «apellidos».
+ *
+ * @return array{0:string,1:string}
+ */
+function separar_apellidos(string $apellidos): array
 {
-    static $cache = [];
-    $clave = $tabla . '|' . $nombre;
-    if (!array_key_exists($clave, $cache)) {
-        $r = srv('GET', $tabla, ['select' => 'id', 'nombre' => 'eq.' . $nombre, 'limit' => 1]);
-        $cache[$clave] = srv_ok($r) && !empty($r['data'][0]['id']) ? (int) $r['data'][0]['id'] : null;
+    $particulas = ['de', 'del', 'la', 'las', 'los', 'y', 'san', 'santa', 'van', 'von', 'da', 'di', 'mc', 'mac'];
+    $grupos = [];
+    $actual = '';
+    foreach (preg_split('/\s+/u', trim($apellidos)) ?: [] as $palabra) {
+        if ($palabra === '') {
+            continue;
+        }
+        $actual = $actual === '' ? $palabra : $actual . ' ' . $palabra;
+        if (!in_array(mb_strtolower($palabra), $particulas, true)) {
+            $grupos[] = $actual;
+            $actual = '';
+        }
     }
-    return $cache[$clave];
+    if ($actual !== '') {
+        $grupos[] = $actual;
+    }
+    return [$grupos[0] ?? '', implode(' ', array_slice($grupos, 1))];
 }
 
 /** Valida los datos de un alumno. Devuelve el error o null. */
@@ -123,8 +146,8 @@ function validar_alumno(array $d): ?string
     if (!preg_match('/^[A-Za-z0-9._-]{4,20}$/', (string) $d['matricula'])) {
         return 'La matrícula debe tener de 4 a 20 caracteres (letras, números, punto, guion).';
     }
-    if ($d['nombre'] === '' || $d['apellidos'] === '') {
-        return 'Nombre y apellidos son obligatorios.';
+    if ($d['nombre'] === '' || $d['apellido_paterno'] === '') {
+        return 'Nombre y apellido paterno son obligatorios.';
     }
     if ($d['curp'] !== '' && !preg_match('/^[A-Z]{4}\d{6}[HMX][A-Z]{2}[A-Z]{3}[A-Z0-9]\d$/', $d['curp'])) {
         return 'La CURP no tiene un formato válido (18 caracteres).';
@@ -135,13 +158,19 @@ function validar_alumno(array $d): ?string
     if ($d['correo'] !== '' && !filter_var($d['correo'], FILTER_VALIDATE_EMAIL)) {
         return 'El correo personal no es válido.';
     }
-    if ($d['telefono'] !== '' && !preg_match('/^\d{10}$/', preg_replace('/\D/', '', $d['telefono']) ?? '')) {
+    if ($d['telefono'] !== '' && !preg_match('/^\d{10}$/', $d['telefono'])) {
         return 'El teléfono del alumno debe tener 10 dígitos.';
     }
     if ($d['cp'] !== '' && !preg_match('/^\d{5}$/', $d['cp'])) {
         return 'El código postal debe tener 5 dígitos.';
     }
-    if ($d['tutor_telefono'] !== '' && !preg_match('/^\d{10}$/', preg_replace('/\D/', '', $d['tutor_telefono']) ?? '')) {
+    if ($d['grupo_id'] !== '' && !es_uuid($d['grupo_id'])) {
+        return 'Grupo no válido.';
+    }
+    if ($d['tutor_nombre'] !== '' && $d['tutor_apellido_paterno'] === '') {
+        return 'Escribe también el apellido paterno del tutor.';
+    }
+    if ($d['tutor_telefono'] !== '' && !preg_match('/^\d{10}$/', $d['tutor_telefono'])) {
         return 'El teléfono del tutor debe tener 10 dígitos.';
     }
     return null;
@@ -151,34 +180,54 @@ function validar_alumno(array $d): ?string
 function alumno_normalizado(array $d): array
 {
     $texto = static fn(string $k, int $max = 120): string => mb_substr(trim((string) ($d[$k] ?? '')), 0, $max);
+    $digitos = static fn(string $k): string => preg_replace('/\D/', '', $texto($k, 20)) ?? '';
+
+    // Archivos viejos traen una sola columna «apellidos»: se separa.
+    $paterno = $texto('apellido_paterno');
+    $materno = $texto('apellido_materno');
+    if ($paterno === '' && $texto('apellidos') !== '') {
+        [$paterno, $materno] = separar_apellidos($texto('apellidos'));
+    }
+    $t_paterno = $texto('tutor_apellido_paterno');
+    $t_materno = $texto('tutor_apellido_materno');
+    if ($t_paterno === '' && $texto('tutor_apellidos') !== '') {
+        [$t_paterno, $t_materno] = separar_apellidos($texto('tutor_apellidos'));
+    }
 
     return [
-        'matricula'        => normalizar_matricula($texto('matricula', 30)),
-        'nombre'           => $texto('nombre'),
-        'apellidos'        => $texto('apellidos'),
-        'curp'             => strtoupper(str_replace(' ', '', $texto('curp', 20))),
-        'fecha_nacimiento' => function_exists('fecha_de_excel') ? fecha_de_excel($texto('fecha_nacimiento', 12)) : $texto('fecha_nacimiento', 10),
-        'correo'           => strtolower($texto('correo')),
-        'telefono'         => $texto('telefono', 20),
-        'calle'            => $texto('calle'),
-        'numero'           => $texto('numero', 20),
-        'colonia'          => $texto('colonia'),
-        'municipio'        => $texto('municipio'),
-        'estado'           => $texto('estado'),
-        'cp'               => $texto('cp', 5),
-        'grupo_id'         => $texto('grupo_id', 40),
-        'tutor_nombre'     => $texto('tutor_nombre'),
-        'tutor_apellidos'  => $texto('tutor_apellidos'),
-        'tutor_telefono'   => $texto('tutor_telefono', 20),
-        'parentesco'       => $texto('parentesco', 30),
+        'matricula'              => normalizar_matricula($texto('matricula', 30)),
+        'nombre'                 => $texto('nombre'),
+        'apellido_paterno'       => $paterno,
+        'apellido_materno'       => $materno,
+        'curp'                   => strtoupper(str_replace(' ', '', $texto('curp', 20))),
+        'fecha_nacimiento'       => function_exists('fecha_de_excel') ? fecha_de_excel($texto('fecha_nacimiento', 12)) : $texto('fecha_nacimiento', 10),
+        'correo'                 => strtolower($texto('correo')),
+        'telefono'               => $digitos('telefono'),
+        'calle'                  => $texto('calle'),
+        'numero'                 => $texto('numero', 20),
+        'colonia'                => $texto('colonia'),
+        'municipio'              => $texto('municipio'),
+        'estado'                 => $texto('estado'),
+        'cp'                     => $texto('cp', 5),
+        'grupo_id'               => $texto('grupo_id', 40),
+        'tutor_nombre'           => $texto('tutor_nombre'),
+        'tutor_apellido_paterno' => $t_paterno,
+        'tutor_apellido_materno' => $t_materno,
+        'tutor_telefono'         => $digitos('tutor_telefono'),
+        'parentesco'             => $texto('parentesco', 30),
+        'aspirante_id'           => es_uuid($texto('aspirante_id', 40)) ? $texto('aspirante_id', 40) : '',
     ];
 }
 
 /**
- * Da de alta a un alumno completo: persona, alumno, cuenta de acceso, perfil,
- * grupo y tutor. Si algo falla, deshace lo que alcanzó a crear.
+ * Da de alta a un alumno completo: cuenta de acceso y, en un solo paso dentro
+ * de la base (registrar_alumno), persona, domicilio, teléfono, alumno, perfil,
+ * grupo y tutor. Si la base rechaza algo, no queda nada a medias: solo hay que
+ * borrar la cuenta que se acababa de crear.
  *
- * @return array{ok:bool,error?:string,id?:string,matricula?:string,clave?:string}
+ * Si $d['aspirante_id'] viene lleno, se reutiliza la persona del aspirante.
+ *
+ * @return array{ok:bool,error?:string,id?:string,matricula?:string,clave?:string,aviso?:?string}
  */
 function alta_alumno(array $d, array $actor): array
 {
@@ -188,143 +237,33 @@ function alta_alumno(array $d, array $actor): array
         return ['ok' => false, 'error' => $error];
     }
 
-    $ciclo = null;
-    if ($d['grupo_id'] !== '') {
-        if (!es_uuid($d['grupo_id'])) {
-            return ['ok' => false, 'error' => 'Grupo no válido.'];
-        }
-        $g = srv('GET', 'grupos', ['select' => 'id,ciclo_id', 'id' => 'eq.' . $d['grupo_id'], 'limit' => 1]);
-        if (!srv_ok($g) || empty($g['data'][0]['ciclo_id'])) {
-            return ['ok' => false, 'error' => 'No se encontró el grupo elegido.'];
-        }
-        $ciclo = (string) $g['data'][0]['ciclo_id'];
-    }
-
     $existe = srv('GET', 'alumnos', ['select' => 'persona_id', 'matricula' => 'eq.' . $d['matricula'], 'limit' => 1]);
     if (srv_ok($existe) && !empty($existe['data'])) {
         return ['ok' => false, 'error' => 'Ya existe un alumno con la matrícula ' . $d['matricula'] . '.'];
     }
 
     $clave = clave_temporal();
-    $correo_acceso = correo_de_alumno($d['matricula']);
-    $personas = [];
-    $cuenta = null;
-
-    $deshacer = static function (string $error) use (&$personas, &$cuenta): array {
-        foreach ($personas as $id) {
-            persona_borrar($id);
-        }
-        if ($cuenta !== null) {
-            auth_admin_borrar($cuenta);
-        }
-        return ['ok' => false, 'error' => $error];
-    };
-
-    // 0. Domicilio (opcional)
-    $direccion = null;
-    if ($d['calle'] !== '') {
-        $dr = srv('POST', 'direcciones', [], [array_filter([
-            'calle' => $d['calle'], 'numero_exterior' => $d['numero'] ?: null, 'colonia' => $d['colonia'] ?: null,
-            'municipio' => $d['municipio'] ?: null, 'estado' => $d['estado'] ?: null, 'codigo_postal' => $d['cp'] ?: null,
-        ], static fn($v) => $v !== null)]);
-        if (!srv_ok($dr) || empty($dr['data'][0]['id'])) {
-            return ['ok' => false, 'error' => 'No se pudo guardar el domicilio: ' . srv_error($dr)];
-        }
-        $direccion = (string) $dr['data'][0]['id'];
-    }
-
-    // 1. Persona
-    $p = srv('POST', 'personas', [], [array_filter([
-        'direccion_id'     => $direccion,
-        'nombre'           => $d['nombre'],
-        'apellidos'        => $d['apellidos'],
-        'curp'             => $d['curp'] ?: null,
-        'fecha_nacimiento' => $d['fecha_nacimiento'] ?: null,
-        'correo'           => $d['correo'] ?: null,
-    ], static fn($v) => $v !== null)]);
-    if (!srv_ok($p) || empty($p['data'][0]['id'])) {
-        return ['ok' => false, 'error' => srv_error($p)];
-    }
-    $persona = (string) $p['data'][0]['id'];
-    $personas[] = $persona;
-
-    if ($d['telefono'] !== '') {
-        $tipo_tel = catalogo_id('tipos_telefono', 'Celular');
-        if ($tipo_tel !== null) {
-            srv('POST', 'telefonos', [], [[
-                'persona_id' => $persona, 'tipo_telefono_id' => $tipo_tel,
-                'numero' => preg_replace('/\D/', '', $d['telefono']), 'es_principal' => true,
-            ]], 'return=minimal');
-        }
-    }
-
-    // 2. Alumno
-    $a = srv('POST', 'alumnos', [], [[
-        'persona_id'    => $persona,
-        'matricula'     => $d['matricula'],
-        'correo_acceso' => $correo_acceso,
-        'fecha_ingreso' => date('Y-m-d'),
-    ]], 'return=minimal');
-    if (!srv_ok($a)) {
-        return $deshacer(srv_error($a));
-    }
-
-    // 3. Cuenta de acceso + perfil
-    $c = auth_admin_crear($correo_acceso, $clave);
+    $c = auth_admin_crear(correo_de_alumno($d['matricula']), $clave);
     if (!$c['ok']) {
-        return $deshacer($c['error']);
-    }
-    $cuenta = $c['id'];
-
-    $pf = srv('POST', 'perfiles', [], [[
-        'id' => $cuenta, 'persona_id' => $persona, 'rol' => 'alumno', 'debe_cambiar_password' => true,
-    ]], 'return=minimal');
-    if (!srv_ok($pf)) {
-        return $deshacer(srv_error($pf));
+        return ['ok' => false, 'error' => $c['error']];
     }
 
-    // 4. Grupo
-    if ($ciclo !== null) {
-        $ag = srv('POST', 'alumno_grupo', [], [[
-            'alumno_id' => $persona, 'grupo_id' => $d['grupo_id'], 'ciclo_id' => $ciclo,
-        ]], 'return=minimal');
-        if (!srv_ok($ag)) {
-            return $deshacer(srv_error($ag));
-        }
+    $parametros = array_filter($d, static fn($v) => $v !== '');
+    $parametros['perfil_id'] = $c['id'];
+    $parametros['registrado_por'] = $actor['id'] ?? null;
+
+    $r = srv_rpc('registrar_alumno', ['p' => $parametros]);
+    if (!srv_ok($r) || !is_string($r['data'] ?? null)) {
+        auth_admin_borrar($c['id']);
+        return ['ok' => false, 'error' => srv_error($r)];
     }
+    $persona = $r['data'];
 
-    // 5. Tutor (opcional; si falla no se pierde el alumno)
-    $aviso = null;
-    if ($d['tutor_nombre'] !== '' && $d['tutor_apellidos'] !== '') {
-        $t = srv('POST', 'personas', [], [['nombre' => $d['tutor_nombre'], 'apellidos' => $d['tutor_apellidos']]]);
-        if (srv_ok($t) && !empty($t['data'][0]['id'])) {
-            $tutor = (string) $t['data'][0]['id'];
-            $ok = srv_ok(srv('POST', 'tutores', [], [['persona_id' => $tutor]], 'return=minimal'));
-            $ok = $ok && srv_ok(srv('POST', 'alumno_tutor', [], [array_filter([
-                'alumno_id' => $persona, 'tutor_id' => $tutor, 'contacto_principal' => true,
-                'parentesco_id' => $d['parentesco'] !== '' ? catalogo_id('parentescos', $d['parentesco']) : null,
-            ], static fn($v) => $v !== null)], 'return=minimal'));
-            if ($ok && $d['tutor_telefono'] !== '') {
-                $tipo = catalogo_id('tipos_telefono', 'Celular');
-                if ($tipo !== null) {
-                    srv('POST', 'telefonos', [], [[
-                        'persona_id' => $tutor, 'tipo_telefono_id' => $tipo,
-                        'numero' => preg_replace('/\D/', '', $d['tutor_telefono']), 'es_principal' => true,
-                    ]], 'return=minimal');
-                }
-            }
-            if (!$ok) {
-                persona_borrar($tutor);
-                $aviso = 'El alumno se creó, pero no se pudo registrar al tutor.';
-            }
-        } else {
-            $aviso = 'El alumno se creó, pero no se pudo registrar al tutor.';
-        }
-    }
+    bitacora_registrar($actor, 'alta_alumno', 'alumnos', $persona, array_filter([
+        'matricula' => $d['matricula'], 'aspirante_id' => $d['aspirante_id'] ?: null,
+    ]));
 
-    bitacora_registrar($actor, 'alta_alumno', 'alumnos', $persona, ['matricula' => $d['matricula']]);
-
-    return ['ok' => true, 'id' => $persona, 'matricula' => $d['matricula'], 'clave' => $clave, 'aviso' => $aviso];
+    return ['ok' => true, 'id' => $persona, 'matricula' => $d['matricula'], 'clave' => $clave, 'aviso' => null];
 }
 
 /**
@@ -335,57 +274,42 @@ function alta_alumno(array $d, array $actor): array
 function alta_docente(array $d, array $actor): array
 {
     $nombre = mb_substr(trim((string) ($d['nombre'] ?? '')), 0, 120);
-    $apellidos = mb_substr(trim((string) ($d['apellidos'] ?? '')), 0, 120);
+    $paterno = mb_substr(trim((string) ($d['apellido_paterno'] ?? '')), 0, 120);
+    $materno = mb_substr(trim((string) ($d['apellido_materno'] ?? '')), 0, 120);
     $correo = strtolower(trim((string) ($d['correo'] ?? '')));
     $cedula = mb_substr(trim((string) ($d['cedula'] ?? '')), 0, 20);
     $area = trim((string) ($d['area'] ?? ''));
 
-    if ($nombre === '' || $apellidos === '') {
-        return ['ok' => false, 'error' => 'Nombre y apellidos son obligatorios.'];
+    if ($nombre === '' || $paterno === '') {
+        return ['ok' => false, 'error' => 'Nombre y apellido paterno son obligatorios.'];
     }
     if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
         return ['ok' => false, 'error' => 'El correo es obligatorio: con él entrará al portal.'];
     }
 
     $clave = clave_temporal();
-    $p = srv('POST', 'personas', [], [['nombre' => $nombre, 'apellidos' => $apellidos, 'correo' => $correo]]);
-    if (!srv_ok($p) || empty($p['data'][0]['id'])) {
-        return ['ok' => false, 'error' => srv_error($p)];
-    }
-    $persona = (string) $p['data'][0]['id'];
-
-    $area_id = $area !== '' ? catalogo_id('areas', $area) : null;
-    $dc = srv('POST', 'docentes', [], [array_filter([
-        'persona_id' => $persona, 'cedula' => $cedula ?: null, 'area_id' => $area_id,
-    ], static fn($v) => $v !== null)], 'return=minimal');
-    if (!srv_ok($dc)) {
-        persona_borrar($persona);
-        return ['ok' => false, 'error' => srv_error($dc)];
-    }
-
     $c = auth_admin_crear($correo, $clave);
     if (!$c['ok']) {
-        persona_borrar($persona);
         return ['ok' => false, 'error' => $c['error']];
     }
 
-    $pf = srv('POST', 'perfiles', [], [[
-        'id' => $c['id'], 'persona_id' => $persona, 'rol' => 'docente', 'debe_cambiar_password' => true,
-    ]], 'return=minimal');
-    if (!srv_ok($pf)) {
-        persona_borrar($persona);
+    $r = srv_rpc('registrar_docente', ['p' => array_filter([
+        'perfil_id' => $c['id'], 'nombre' => $nombre, 'apellido_paterno' => $paterno, 'apellido_materno' => $materno,
+        'correo' => $correo, 'cedula' => $cedula, 'area' => $area,
+    ], static fn($v) => $v !== '')]);
+    if (!srv_ok($r) || !is_string($r['data'] ?? null)) {
         auth_admin_borrar($c['id']);
-        return ['ok' => false, 'error' => srv_error($pf)];
+        return ['ok' => false, 'error' => srv_error($r)];
     }
 
-    bitacora_registrar($actor, 'alta_docente', 'docentes', $persona, ['correo' => $correo]);
+    bitacora_registrar($actor, 'alta_docente', 'docentes', $r['data'], ['correo' => $correo]);
 
-    return ['ok' => true, 'id' => $persona, 'clave' => $clave];
+    return ['ok' => true, 'id' => $r['data'], 'clave' => $clave];
 }
 
 /**
  * Crea la cuenta de acceso de un docente que ya existe como persona
- * (por ejemplo, los docentes de seed_demo.sql). Usa su correo como usuario.
+ * (por ejemplo, los docentes de 03_datos_ejemplo.sql). Usa su correo como usuario.
  *
  * @return array{ok:bool,error?:string,correo?:string,clave?:string}
  */

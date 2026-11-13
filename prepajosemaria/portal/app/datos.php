@@ -197,7 +197,7 @@ function datos_kardex(string $token, string $alumno_id): array
 function datos_cargas_docente(string $token, string $persona_id): array
 {
     $r = sb_rest('GET', 'asignaciones', [
-        'select'     => 'id,docente_id,grupos(id,semestre,nombre,turno,aula,ciclo_id,ciclos_escolares(nombre,activo)),materias(nombre,clave)',
+        'select'     => 'id,docente_id,grupos(id,semestre,nombre,turno,aulas(nombre),ciclo_id,ciclos_escolares(nombre,activo)),materias(nombre,clave)',
         'docente_id' => 'eq.' . $persona_id,
     ], null, $token);
 
@@ -219,7 +219,7 @@ function datos_asignacion(string $token, string $id): ?array
 function datos_alumnos_grupo(string $token, string $grupo_id): array
 {
     $r = sb_rest('GET', 'alumno_grupo', [
-        'select'   => 'alumno_id,alumnos(matricula,personas(nombre,apellidos))',
+        'select'   => 'alumno_id,alumnos(matricula,personas(nombre,apellido_paterno,apellido_materno))',
         'grupo_id' => 'eq.' . $grupo_id,
         'activo'   => 'eq.true',
     ], null, $token);
@@ -236,7 +236,7 @@ function datos_alumnos_grupo(string $token, string $grupo_id): array
             'id'         => (string) $fila['alumno_id'],
             'matricula'  => (string) ($al['matricula'] ?? ''),
             'nombre'     => (string) ($pe['nombre'] ?? ''),
-            'apellidos'  => (string) ($pe['apellidos'] ?? ''),
+            'apellidos'  => apellidos_de($pe),
         ];
     }
 

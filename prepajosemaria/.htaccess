@@ -14,8 +14,8 @@ Options -Indexes
   RewriteCond %{REQUEST_URI} !/\.well-known/
   RewriteRule (^|/)\. - [F,L]
 
-  # Código interno y prototipo anterior del portal.
-  RewriteRule ^(supabase|portal/app|portal-js)(/|$) - [F,L]
+  # Código interno: base de datos, documentación y núcleo del portal.
+  RewriteRule ^(base-de-datos|docs|portal/app)(/|$) - [F,L]
 </IfModule>
 
 <FilesMatch "\.(sql|env|ini|log|bak|orig)$">

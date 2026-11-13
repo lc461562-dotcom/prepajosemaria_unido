@@ -15,18 +15,22 @@ if (!servicio_listo()) {
 
 $aspId = campo('asp', 40, 'get') ?: campo('asp', 40);
 $aspId = es_uuid($aspId) ? $aspId : '';
-$valores = array_fill_keys(['matricula', 'nombre', 'apellidos', 'curp', 'fecha_nacimiento', 'correo', 'telefono', 'calle', 'numero', 'colonia', 'municipio', 'estado', 'cp', 'grupo_id', 'tutor_nombre', 'tutor_apellidos', 'tutor_telefono', 'parentesco'], '');
+$valores = array_fill_keys(['matricula', 'nombre', 'apellido_paterno', 'apellido_materno', 'curp', 'fecha_nacimiento', 'correo', 'telefono', 'calle', 'numero', 'colonia', 'municipio', 'estado', 'cp', 'grupo_id', 'tutor_nombre', 'tutor_apellido_paterno', 'tutor_apellido_materno', 'tutor_telefono', 'parentesco'], '');
 
-if ($aspId !== '' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $r = sb_rest('GET', 'aspirantes', ['select' => '*', 'id' => 'eq.' . $aspId, 'limit' => 1], null, $token);
-    if ($r['status'] === 200 && !empty($r['data'][0])) {
-        $a = $r['data'][0];
-        $valores['nombre'] = (string) ($a['nombre'] ?? '');
-        $valores['apellidos'] = (string) ($a['apellidos'] ?? '');
-        $valores['correo'] = (string) ($a['correo'] ?? '');
-        $valores['fecha_nacimiento'] = (string) ($a['fecha_nacimiento'] ?? '');
-        $valores['tutor_nombre'] = (string) ($a['tutor_nombre'] ?? '');
-        $valores['tutor_telefono'] = (string) ($a['tutor_telefono'] ?? '');
+// El aspirante ya es una persona en la base: sus datos se precargan y, al
+// guardar, se reutiliza esa misma persona (no se duplica).
+$aspirante = null;
+if ($aspId !== '') {
+    $r = sb_rest('GET', 'vista_aspirantes', ['select' => '*', 'id' => 'eq.' . $aspId, 'limit' => 1], null, $token);
+    $aspirante = $r['status'] === 200 && !empty($r['data'][0]) ? $r['data'][0] : null;
+    if ($aspirante === null || !empty($aspirante['alumno_id'])) {
+        flash('error', $aspirante === null ? 'No se encontró al aspirante.' : 'Ese aspirante ya es alumno.');
+        redirigir('aspirantes.php' . ($aspirante !== null ? '?id=' . rawurlencode($aspId) : ''));
+    }
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        foreach (['nombre', 'apellido_paterno', 'apellido_materno', 'correo', 'fecha_nacimiento', 'telefono'] as $k) {
+            $valores[$k] = (string) ($aspirante[$k] ?? '');
+        }
     }
 }
 
@@ -38,15 +42,9 @@ if (portal_validar_post()) {
         $valores[$k] = campo($k, 120);
     }
 
-    $r = alta_alumno($valores, $usuario);
+    $r = alta_alumno($valores + ['aspirante_id' => $aspId], $usuario);
 
     if ($r['ok']) {
-        if ($aspId !== '') {
-            srv('PATCH', 'aspirantes', ['id' => 'eq.' . $aspId], [
-                'estado' => 'inscrito', 'persona_id' => $r['id'], 'alumno_id' => $r['id'],
-                'convertido_en' => gmdate('c'),
-            ], 'return=minimal');
-        }
         $resultado = '<div class="credenciales"><h3>Alumno registrado</h3>'
             . '<p>Entrega estos datos al alumno. <strong>La contraseña solo se muestra ahora</strong>; en su primer acceso se le pedirá cambiarla.</p>'
             . '<dl class="ficha-datos">'
@@ -68,7 +66,8 @@ $form = '<form method="post" action="alumno_nuevo.php" class="formulario-portal 
     . '<fieldset><legend>Alumno</legend>'
     . campo_form('matricula', 'Matrícula *', $valores['matricula'], 'text', 'required maxlength="20" placeholder="26-0004"')
     . campo_form('nombre', 'Nombre(s) *', $valores['nombre'], 'text', 'required maxlength="120"')
-    . campo_form('apellidos', 'Apellidos *', $valores['apellidos'], 'text', 'required maxlength="120"')
+    . campo_form('apellido_paterno', 'Apellido paterno *', $valores['apellido_paterno'], 'text', 'required maxlength="120"')
+    . campo_form('apellido_materno', 'Apellido materno', $valores['apellido_materno'], 'text', 'maxlength="120"')
     . campo_form('curp', 'CURP', $valores['curp'], 'text', 'maxlength="18" pattern="[A-Za-z]{4}[0-9]{6}[HMXhmx][A-Za-z]{2}[A-Za-z]{3}[A-Za-z0-9][0-9]"')
     . campo_form('fecha_nacimiento', 'Fecha de nacimiento', $valores['fecha_nacimiento'], 'date', 'max="' . e(date('Y-m-d')) . '"')
     . campo_form('correo', 'Correo personal', $valores['correo'], 'email', 'maxlength="120"')
@@ -83,8 +82,12 @@ $form = '<form method="post" action="alumno_nuevo.php" class="formulario-portal 
     . '</fieldset><fieldset><legend>Escolar</legend>'
     . select_form('grupo_id', 'Grupo (ciclo activo)', opciones_grupos($token), $valores['grupo_id'])
     . '</fieldset><fieldset><legend>Tutor (opcional)</legend>'
+    . (!empty($aspirante['tutor_nombre'])
+        ? '<p class="ayuda-campo">El aspirante registró a <strong>' . e($aspirante['tutor_nombre']) . '</strong> como tutor: se vinculará automáticamente si dejas estos campos vacíos.</p>'
+        : '')
     . campo_form('tutor_nombre', 'Nombre(s)', $valores['tutor_nombre'], 'text', 'maxlength="120"')
-    . campo_form('tutor_apellidos', 'Apellidos', $valores['tutor_apellidos'], 'text', 'maxlength="120"')
+    . campo_form('tutor_apellido_paterno', 'Apellido paterno', $valores['tutor_apellido_paterno'], 'text', 'maxlength="120"')
+    . campo_form('tutor_apellido_materno', 'Apellido materno', $valores['tutor_apellido_materno'], 'text', 'maxlength="120"')
     . campo_form('tutor_telefono', 'Teléfono (10 dígitos)', $valores['tutor_telefono'], 'tel', 'maxlength="20"')
     . select_form('parentesco', 'Parentesco', $parentescos, $valores['parentesco'])
     . '</fieldset>'

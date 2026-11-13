@@ -117,7 +117,8 @@ function auth_intentar(string $identificador, string $clave): array
 
 /**
  * Devuelve el correo de acceso de una matrícula, o null si no existe.
- * Usa service_role porque la tabla alumnos no es legible por anon.
+ * El correo ya está en la cuenta (auth.users): la función
+ * correo_acceso_de_matricula() lo busca. Solo la puede llamar el servidor.
  */
 function auth_correo_de_matricula(string $matricula): ?string
 {
@@ -126,35 +127,15 @@ function auth_correo_de_matricula(string $matricula): ?string
         return null;
     }
 
-    $matricula = normalizar_matricula($matricula);
+    $respuesta = sb_rest('POST', 'rpc/correo_acceso_de_matricula', [],
+        ['p_matricula' => normalizar_matricula($matricula)], null, true);
 
-    $consulta = [
-        'select'   => 'correo_acceso,personas(correo)',
-        'matricula'=> 'eq.' . $matricula,
-        'limit'    => 1,
-    ];
-
-    $respuesta = sb_rest('GET', 'alumnos', $consulta, null, null, true);
-
-    // Si la migración 0005 todavía no se ejecutó, `correo_acceso` no existe.
-    // Se reintenta solo con el correo de la persona.
-    if ($respuesta['status'] === 400 && str_contains(http_mensaje($respuesta), 'correo_acceso')) {
-        $consulta['select'] = 'personas(correo)';
-        $respuesta = sb_rest('GET', 'alumnos', $consulta, null, null, true);
-    }
-
-    if ($respuesta['status'] !== 200 || !is_array($respuesta['data']) || $respuesta['data'] === []) {
+    if ($respuesta['status'] !== 200) {
+        error_log('portal: correo de matrícula: ' . http_mensaje($respuesta));
         return null;
     }
 
-    $fila = $respuesta['data'][0];
-    $persona = is_array($fila['personas'] ?? null) ? $fila['personas'] : [];
-
-    $correo = trim((string) ($fila['correo_acceso'] ?? ''));
-    if ($correo === '') {
-        $correo = trim((string) ($persona['correo'] ?? ''));
-    }
-
+    $correo = is_string($respuesta['data']) ? trim($respuesta['data']) : '';
     return filter_var($correo, FILTER_VALIDATE_EMAIL) ? $correo : null;
 }
 

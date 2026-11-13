@@ -1,110 +1,63 @@
-# Preparatoria José María Morelos y Pavón — Guía del proyecto
+# Preparatoria José María Morelos y Pavón
 
-## Estructura de carpetas
+Sitio web de la preparatoria y **portal de Control escolar** (alumnos, tutores,
+docentes y administración) con base de datos en **Supabase**.
+
+## Estructura del proyecto
 
 ```
-paginaPreparatoria/
-├── index.html                  Inicio (portada con carrusel)
-├── identidad.html              Identidad institucional
-├── oferta-educativa.html       Oferta educativa
-├── vida-estudiantil.html       Vida estudiantil
-├── noticias.html               Noticias y eventos
-├── aspirantes.html             Aspirantes (requisitos, proceso y documentos)
-├── contacto.html               Contacto (datos, formulario "Apartar lugar" y preguntas frecuentes)
+prepajosemaria/
+├── index.html, identidad.html, oferta-educativa.html,
+│   vida-estudiantil.html, noticias.html, aspirantes.html,
+│   contacto.html               Páginas del sitio público
+├── contacto.php                Recibe el formulario «Apartar lugar»
+├── css/                        estilos.css (sitio) · portal-app.css (portal)
+├── js/                         sitio.js · redes.js (enlaces de redes sociales)
+├── img/                        Fotos, logos e iconos del sitio
+├── archivos/                   PDF públicos: aviso legal, privacidad, plan de estudios
 │
-├── css/
-│   └── estilos.css             ÚNICO archivo de estilos (sitio + portal)
-├── js/
-│   ├── sitio.js                JavaScript del sitio (carruseles, pestañas, menú, transición)
-│   └── redes.js                Enlaces de Facebook, Instagram y WhatsApp (edita solo este archivo)
+├── portal/                     Portal de Control escolar (PHP 8.1+)
+│   ├── *.php                   Una página por pantalla
+│   ├── app/                    Código interno (no se sirve por web)
+│   └── .env.example            Plantilla de configuración
 │
-├── img/                        logos/ · portada/ · eventos/ · aspirantes/ · redes/ · iconos/
-├── docs/                       avisoLegal.pdf · politicaPrivacidad.pdf · plan-estudios.pdf · modelo-datos.md
-│   └── diagramas/              3 diagramas entidad-relación + modelo físico (.svg, .png y fuente .dot)
-│                                generar.js · visor en docs/diagramas.html
-├── supabase/                   Base de datos del portal (ver supabase/README.md)
-│   └── migrations/             0001_tipos_y_tablas.sql · 0002_rls.sql · 0003_formulario_aspirantes.sql (opcional)
-└── portal/
-    └── index.html              Acceso a Control escolar (usa el mismo css/estilos.css)
+├── base-de-datos/              Código de la base de datos (Supabase)
+│   ├── 01_esquema.sql          Crea TODA la base desde cero
+│   ├── 02_catalogos.sql        Datos base de la escuela (materias, ciclo…)
+│   ├── 03_datos_ejemplo.sql    Opcional: datos ficticios para probar
+│   ├── borrar_datos_ejemplo.sql
+│   ├── verificar.sql           Comprueba que la base esté completa
+│   ├── consultas.sql           Consultas de ejemplo
+│   ├── plantillas/             Excel de ejemplo para «Importar alumnos»
+│   ├── sql-server/             La misma base en SQL Server (para clase)
+│   └── opcional/               Migración para conservar datos de una base anterior
+│
+└── docs/                       Documentación
+    ├── instalacion.md          Supabase + base de datos + portal, paso a paso
+    ├── base-de-datos.md        Modelo, normalización, tablas y seguridad
+    ├── diagramas/              Diagramas entidad-relación por módulo
+    ├── portal.md               Cómo está hecho el portal y cómo configurarlo
+    ├── sitio.md                Cómo editar el sitio (colores, textos, carruseles…)
+    ├── git.md                  Cómo trabajar con Git
+    └── pruebas-mantishub.md    Casos de prueba
 ```
 
-## Qué toca cada cosa
+## Empezar
 
-| Quiero cambiar… | Archivo | Dónde |
-|---|---|---|
-| Cualquier color | `css/estilos.css` | Sección 1, bloque `:root` |
-| Fondo general de la página | `css/estilos.css` | `--fondo-pagina` |
-| Color de los títulos | `css/estilos.css` | `--texto-titulo` |
-| Color del texto normal | `css/estilos.css` | `--texto` y `--texto-suave` |
-| Fondo del encabezado / pie | `css/estilos.css` | `--fondo-encabezado` / `--fondo-pie` |
-| Fondo de las bandas oscuras (cifras, valores, cita) | `css/estilos.css` | `--fondo-oscuro` |
-| Opción activa del menú | `css/estilos.css` | `--fondo-seleccion` |
-| Forma / tamaño del logo | `css/estilos.css` | `--logo-radio`, `--logo-alto` |
-| Ancho máximo del contenido | `css/estilos.css` | `--ancho-max` y `--margen-lateral` |
-| Enlaces de redes sociales | `js/redes.js` | `facebook`, `instagram`, `whatsapp` |
-| Velocidad de los carruseles | `index.html` y los `.html` con `data-carrusel` | atributo `data-auto` (milisegundos) |
-| Velocidad de la transición entre páginas | `css/estilos.css` | `--duracion-pagina` |
-| Fotos de la portada (inicio) | `index.html` | bloque `<section class="portada">`, cada `<img src>` |
-| Textos y fotos de una página | el `.html` de esa página | busca el texto o el `src="img/…"` |
-| Menú de navegación | todos los `.html` | bloque `<nav class="menu">` (igual en todas) |
-| Campos del formulario | `contacto.html` | etiquetas `<input>` / `<select>` |
-| Pantalla de acceso | `portal/` | — |
+1. **Base de datos:** sigue [`docs/instalacion.md`](docs/instalacion.md). En resumen,
+   en Supabase → SQL Editor ejecutas `base-de-datos/01_esquema.sql` y luego
+   `base-de-datos/02_catalogos.sql`.
+2. **Portal:** copia `portal/.env.example` a `portal/.env` y llena las llaves de
+   Supabase. Para probar en tu computadora usa XAMPP (ver
+   [`docs/portal.md`](docs/portal.md)).
+3. **Comprobar:** abre `portal/diagnostico.php` (solo en local) y ejecuta
+   `base-de-datos/verificar.sql` en Supabase.
 
-### Colores independientes
-Cada variable de color controla una sola cosa: hay variables de **fondo** (`--fondo-…`),
-de **texto** (`--texto-…`) y de **líneas** (`--borde`, `--linea-…`). Ninguna sirve de fondo y
-de texto a la vez, así que cambiar un fondo no modifica ningún texto, ni al revés.
+## Reglas importantes
 
-## Cómo agregar cosas
-
-- **Un carrusel**: copia un bloque `<div class="carrusel" data-carrusel>` de cualquier página y cambia
-  las diapositivas (`diap-foto`, `diap-noticia`, `diap-ancha`, `diap-texto`).
-- **Velocidad de un carrusel**: agrega o cambia `data-auto="8000"` en el `<div class="carrusel">`
-  (8000 = 8 segundos entre cada avance). Se detiene solo al pasar el mouse por encima.
-- **Una diapositiva de portada**: copia un `<div class="portada-slide">` en `index.html`.
-- **Una pestaña de materias**: agrega un `<button>` en `.tabs-lista` y su `<div class="tab-panel">` en el mismo orden.
-- **Una página nueva**: copia `noticias.html`, cambia `<title>`, el contenido de `<main>` y la clase `activo`
-  del menú; agrega el enlace al menú de **todas** las páginas.
-
-## Estructura de navegación (después del estudio de usabilidad)
-
-El menú tiene **siete** secciones: Inicio · Identidad · Oferta educativa · Vida estudiantil · Noticias · Aspirantes · Contacto.
-Cada tema vive en **un solo lugar** para que nadie tenga que adivinar dónde buscarlo:
-
-| Tema | Dónde está |
-|---|---|
-| Datos de contacto (teléfono, correo, horario, dirección) | `contacto.html#datos` |
-| Formulario "Apartar lugar" | `contacto.html#apartar-lugar` |
-| Preguntas frecuentes | `contacto.html#faq` |
-| Requisitos, proceso y documentos | `aspirantes.html` |
-| Fechas de admisión | `noticias.html#fechas-admision` |
-| Calendario escolar | `oferta-educativa.html#calendario` |
-
-`aspirantes.html` ya no repite el formulario ni las preguntas frecuentes: solo enlaza a Contacto.
-`noticias.html` ya no tiene el calendario: se movió a Oferta educativa.
-
-## Estado del contenido (octubre 2026)
-
-- **Misión, visión, objetivos, claves BUAP/SEP, teléfono y correo:** tomados de `DatosPrepa.docx` del ZIP de información.
-- **Plan de estudios:** transcrito de las imágenes del ZIP y disponible en `docs/plan-estudios.pdf`. Falta el **2.º semestre**, que no venía en las imágenes.
-- **Fotografías:** se incorporaron 21 imágenes nuevas del ZIP a `img/eventos/`.
-- **Pendiente de información oficial:** requisitos y fechas de admisión, noticias y comunicados reales, dirección exacta y horarios.
-- **Redes sociales:** los iconos y su funcionamiento ya están listos. Solo faltan las URL en `js/redes.js`.
-- **Pendiente de desarrollo:** backend de los formularios (`contacto.php`) y conexión del portal a Supabase.
-  El esquema de la base ya está listo en `supabase/` y explicado en `docs/modelo-datos.md`; falta crear el proyecto y pegar las claves.
-
-## Importante
-
-- No cambies los **nombres de las clases** (`class="banda"`, `class="carrusel"`…): están enlazados con el CSS y el JS.
-- No cambies los atributos **`name="…"`** de los formularios: los leerá el backend.
-- Para las redes sociales edita **solo `js/redes.js`**; no hace falta tocar las 7 páginas.
-- Cuando tengas la información oficial pendiente, sustitúyela en el `.html` correspondiente.
-- La transición entre páginas se desactiva sola si la persona tiene activada la opción de "reducir movimiento".
-- Si JavaScript falla, el sitio sigue siendo legible (los carruseles se pueden deslizar y todo el contenido está en el HTML).
-
-## Control escolar (portal)
-
-- El menú del sitio abre `portal/` en la misma pestaña.
-- El acceso y los paneles de `portal/` son una simulación local para estudiante y docente; no se conectan a ninguna base de datos.
-- Puedes entrar con cualquier usuario y contraseña de ejemplo. La contraseña no se guarda; las calificaciones capturadas solo viven en memoria mientras el panel esté abierto.
-- Los archivos de esquema en `supabase/` son documentación de una integración anterior y no los carga el portal.
+- La llave `SUPABASE_SERVICE_KEY` vive **solo** en `portal/.env` (que está en
+  `.gitignore`). Nunca va en HTML, JavaScript ni en el repositorio.
+- `.htaccess` impide que se sirvan por web `portal/app/`, `base-de-datos/`,
+  `docs/` y los archivos `.sql` y `.env`.
+- No cambies los atributos `name="…"` de los formularios ni las clases del HTML:
+  los usan `contacto.php`, el CSS y el JavaScript.

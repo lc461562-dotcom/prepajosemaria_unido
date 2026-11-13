@@ -4,9 +4,12 @@ declare(strict_types=1);
 /**
  * Importación de alumnos desde Excel (.xlsx) o CSV.
  *
- * Columnas (el orden no importa; solo matrícula, nombre y apellidos son obligatorias):
- *   matricula, nombre, apellidos, curp, fecha_nacimiento, correo,
- *   semestre, grupo, turno, tutor_nombre, tutor_apellidos, tutor_telefono, parentesco
+ * Columnas (el orden no importa; matrícula, nombre y apellido paterno son obligatorias):
+ *   matricula, nombre, apellido_paterno, apellido_materno, curp, fecha_nacimiento, correo,
+ *   telefono, calle, numero, colonia, municipio, estado, cp, semestre, grupo, turno,
+ *   tutor_nombre, tutor_apellido_paterno, tutor_apellido_materno, tutor_telefono, parentesco
+ * Los archivos anteriores con una sola columna «apellidos» siguen funcionando:
+ * se separa en paterno y materno.
  */
 
 require __DIR__ . '/app/bootstrap.php';
@@ -22,8 +25,8 @@ const IMPORTAR_MAX_FILAS = 100;
 if (campo('plantilla', 1, 'get') === '1') {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="plantilla_alumnos.csv"');
-    echo "\xEF\xBB\xBF" . "matricula,nombre,apellidos,curp,fecha_nacimiento,correo,telefono,calle,numero,colonia,municipio,estado,cp,semestre,grupo,turno,tutor_nombre,tutor_apellidos,tutor_telefono,parentesco\r\n"
-        . "26-0100,Luis Ángel,Hernández Soto,,2010-05-14,luis@example.com,2221234567,Calle Hidalgo,12,Centro,Tlatlauquitepec,Puebla,73900,1,A,matutino,Rosa,Soto Pérez,2231234567,Madre\r\n";
+    echo "\xEF\xBB\xBF" . "matricula,nombre,apellido_paterno,apellido_materno,curp,fecha_nacimiento,correo,telefono,calle,numero,colonia,municipio,estado,cp,semestre,grupo,turno,tutor_nombre,tutor_apellido_paterno,tutor_apellido_materno,tutor_telefono,parentesco\r\n"
+        . "26-0100,Luis Ángel,Hernández,Soto,,2010-05-14,luis@example.com,2221234567,Calle Hidalgo,12,Centro,Tlatlauquitepec,Puebla,73900,1,A,matutino,Rosa,Soto,Pérez,2231234567,Madre\r\n";
     exit;
 }
 
@@ -78,11 +81,15 @@ if (portal_validar_post()) {
         flash('error', 'El archivo trae ' . count($filas) . ' alumnos; el máximo por carga es ' . IMPORTAR_MAX_FILAS . '. Divídelo en varios archivos.');
         redirigir('importar.php');
     }
-    foreach (['matricula', 'nombre', 'apellidos'] as $obligatoria) {
+    foreach (['matricula', 'nombre'] as $obligatoria) {
         if (!array_key_exists($obligatoria, $filas[0])) {
             flash('error', 'Falta la columna «' . $obligatoria . '» en el encabezado.');
             redirigir('importar.php');
         }
+    }
+    if (!array_key_exists('apellido_paterno', $filas[0]) && !array_key_exists('apellidos', $filas[0])) {
+        flash('error', 'Falta la columna «apellido_paterno» (o «apellidos») en el encabezado.');
+        redirigir('importar.php');
     }
 
     // Grupos del ciclo activo: "semestre|nombre|turno" => id
@@ -131,7 +138,8 @@ if (portal_validar_post()) {
         $vistas[$mat] = $n;
 
         $r = $error === null ? alta_alumno($fila, $usuario) : ['ok' => false, 'error' => $error];
-        $nombre = trim((string) ($fila['nombre'] ?? '') . ' ' . (string) ($fila['apellidos'] ?? ''));
+        $nombre = trim((string) ($fila['nombre'] ?? '') . ' '
+            . (string) ($fila['apellido_paterno'] ?? $fila['apellidos'] ?? '') . ' ' . (string) ($fila['apellido_materno'] ?? ''));
 
         if ($r['ok']) {
             $ok++;
@@ -156,8 +164,9 @@ if (portal_validar_post()) {
 }
 
 $ayuda = '<p>Sube un archivo Excel (.xlsx) o CSV con un alumno por fila. Se crea el expediente, la cuenta de acceso (usuario = matrícula) y se asigna al grupo.</p>'
-    . '<ul class="lista-ayuda"><li>Obligatorias: <code>matricula</code>, <code>nombre</code>, <code>apellidos</code>.</li>'
-    . '<li>Opcionales: <code>curp</code>, <code>fecha_nacimiento</code> (AAAA-MM-DD), <code>correo</code>, <code>telefono</code>, <code>calle</code>, <code>numero</code>, <code>colonia</code>, <code>municipio</code>, <code>estado</code>, <code>cp</code>, <code>semestre</code>, <code>grupo</code> (letra), <code>turno</code>, <code>tutor_nombre</code>, <code>tutor_apellidos</code>, <code>tutor_telefono</code>, <code>parentesco</code>.</li>'
+    . '<ul class="lista-ayuda"><li>Obligatorias: <code>matricula</code>, <code>nombre</code>, <code>apellido_paterno</code>.</li>'
+    . '<li>Opcionales: <code>apellido_materno</code>, <code>curp</code>, <code>fecha_nacimiento</code> (AAAA-MM-DD), <code>correo</code>, <code>telefono</code>, <code>calle</code>, <code>numero</code>, <code>colonia</code>, <code>municipio</code>, <code>estado</code>, <code>cp</code>, <code>semestre</code>, <code>grupo</code> (letra), <code>turno</code>, <code>tutor_nombre</code>, <code>tutor_apellido_paterno</code>, <code>tutor_apellido_materno</code>, <code>tutor_telefono</code>, <code>parentesco</code>.</li>'
+    . '<li>¿Tu archivo trae una sola columna <code>apellidos</code>? También sirve: se separa en paterno y materno (revisa los apellidos compuestos).</li>'
     . '<li>Máximo ' . IMPORTAR_MAX_FILAS . ' alumnos por archivo. Los grupos deben existir en el ciclo activo.</li></ul>'
     . '<p><a class="boton-tabla" href="importar.php?plantilla=1">Descargar plantilla CSV</a></p>'
     . '<form method="post" action="importar.php" enctype="multipart/form-data" class="formulario-portal">' . csrf_campo()
