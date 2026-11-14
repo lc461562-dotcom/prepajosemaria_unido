@@ -21,15 +21,14 @@ New query** ejecuta, en este orden (pega el archivo completo y pulsa **Run**):
 
 | Orden | Archivo | Qué hace |
 |---|---|---|
-| 1 | `01_esquema.sql` | Crea toda la base: tipos, 35 tablas, llaves, índices, funciones, triggers, 6 vistas, seguridad (RLS) y permisos. Al final muestra 4 comprobaciones que deben decir `ok = true`. |
-| 2 | `02_catalogos.sql` | Datos base: géneros, tipos de teléfono, parentescos, áreas, canales de contacto, ocupaciones, plan de estudios con sus 52 materias, ciclo 2026-2027 y periodos de evaluación. |
-| 3 | `03_datos_ejemplo.sql` | **Opcional.** Grupo 1° A con docentes, alumnos, tutores, horario, calificaciones y asistencias ficticios. Se borran con `borrar_datos_ejemplo.sql`. |
-| 4 | `verificar.sql` | Revisa que no falte nada. El último resultado debe decir **ESQUEMA COMPLETO**. |
+| 1 | `01_tablas.sql` | Borra lo anterior y crea los tipos, las 35 tablas con sus llaves e índices y, al final, todas las relaciones (`alter table … add foreign key`). Debe decir `ok = true`. |
+| 2 | `02_seguridad_y_funciones.sql` | Lo que pide Supabase para el portal: funciones, triggers, 6 vistas, seguridad por filas (RLS) y permisos. Al final muestra 4 comprobaciones que deben decir `ok = true`. |
+| 3 | `03_catalogos.sql` | Datos base: géneros, tipos de teléfono, parentescos, áreas, canales de contacto, ocupaciones, plan de estudios con sus 52 materias, ciclo 2026-2027 y periodos de evaluación. |
+| 4 | `04_datos_ejemplo.sql` | **Opcional.** Grupo 1° A con docentes, alumnos, tutores, horario, calificaciones y asistencias ficticios. Se borran con `borrar_datos_ejemplo.sql`. |
+| 5 | `verificar.sql` | Revisa que no falte nada. El último resultado debe decir **ESQUEMA COMPLETO**. |
 
-> ⚠️ **`01_esquema.sql` empieza borrando todo el esquema `public` con sus
-> datos.** Úsalo en un proyecto nuevo o cuando quieras empezar de cero.
-> Si tu base ya tiene datos reales que quieres conservar, no lo ejecutes: usa
-> `base-de-datos/opcional/0010_conservar_datos.sql` (ver la sección 6).
+> ⚠️ **`01_tablas.sql` empieza borrando todo el esquema `public` con sus
+> datos.** Ejecuta siempre los tres primeros archivos juntos y en orden. Úsalo en un proyecto nuevo o cuando quieras empezar de cero.
 >
 > Las cuentas de **Authentication → Users** no se borran, pero quedan sin perfil:
 > hay que volver a ligarlas (sección 3).
@@ -44,10 +43,10 @@ New query** ejecuta, en este orden (pega el archivo completo y pulsa **Run**):
 with nueva as (
   insert into public.personas (nombre, apellido_paterno, apellido_materno, correo)
   values ('Nombre', 'Paterno', 'Materno', 'correo@escuela.mx')
-  returning id
+  returning id_persona
 )
-insert into public.perfiles (id, persona_id, rol)
-select 'UUID-DEL-USUARIO', id, 'admin' from nueva;
+insert into public.perfiles (id_perfil, id_persona, rol)
+select 'UUID-DEL-USUARIO', id_persona, 'admin' from nueva;
 ```
 
 Con esa cuenta, todo lo demás se hace desde el portal: alta e importación de
@@ -91,26 +90,10 @@ ALUMNOS_DOMINIO=alumnos.jmmp.edu.mx
   calificaciones y asistencias de sus materias.
 - **Administración y control escolar** ven y editan todo.
 
-Si un alumno ve datos de otro, detente: vuelve a ejecutar `01_esquema.sql` en un
+Si un alumno ve datos de otro, detente: vuelve a ejecutar `01_tablas.sql` y `02_seguridad_y_funciones.sql` en un
 proyecto de pruebas y revisa `verificar.sql`.
 
-## 6. Si ya tenías una base con datos (opcional)
-
-`base-de-datos/opcional/0010_conservar_datos.sql` convierte una base creada con
-la versión anterior del proyecto a la estructura normalizada **sin perder los
-datos** (apellidos, domicilios, aspirantes…). Solo sirve para eso:
-
-1. Haz un respaldo (Database → Backups).
-2. Sube primero el portal actualizado; el portal anterior no funciona con la base nueva.
-3. Ejecuta el archivo en el SQL Editor. Corre en una transacción: si algo falla, no cambia nada.
-4. Revisa los casos dudosos y bórralos al terminar:
-
-```sql
-select * from public.revision_normalizacion order by tabla, id;
-drop table public.revision_normalizacion;
-```
-
-## 7. Recomendaciones
+## 6. Recomendaciones
 
 - Activa respaldos diarios antes de capturar calificaciones reales.
 - La foto del alumno y los documentos van en un bucket **privado** de Storage;

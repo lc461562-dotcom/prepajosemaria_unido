@@ -27,20 +27,20 @@ $nombre_usuario = $usuario !== null
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0E2B4A">
   <meta name="robots" content="noindex, nofollow">
-  <title><?= e($titulo) ?> | Campus Morelos</title>
+  <title><?= escapar($titulo) ?> | Campus Morelos</title>
   <link rel="stylesheet" href="../css/estilos.css">
   <link rel="stylesheet" href="../css/portal-app.css">
 </head>
-<body class="<?= e($body_class) ?>">
+<body class="<?= escapar($body_class) ?>">
 <?php if ($usuario !== null): ?>
   <main class="demo-contenedor">
     <header class="demo-cabecera">
       <div>
-        <h1><?= e($titulo) ?></h1>
-        <p><?= e($nombre_usuario) ?> · Preparatoria José María Morelos y Pavón</p>
+        <h1><?= escapar($titulo) ?></h1>
+        <p><?= escapar($nombre_usuario) ?> · Preparatoria José María Morelos y Pavón</p>
       </div>
       <div class="demo-cabecera-acciones">
-        <span class="demo-etiqueta"><?= e(strtoupper(nombre_rol((string) $usuario['rol']))) ?></span>
+        <span class="demo-etiqueta"><?= escapar(strtoupper(nombre_rol((string) $usuario['rol']))) ?></span>
         <form method="post" action="salir.php" class="form-salir">
           <?= csrf_campo() ?>
           <button type="submit" class="demo-salir">Cerrar sesión</button>
@@ -53,15 +53,15 @@ $nombre_usuario = $usuario !== null
         <span class="demo-menu-titulo">MI PORTAL</span>
         <?php foreach ($menu as $clave_menu => $item): ?>
           <a class="demo-menu-boton<?= ($seccion ?? '') === $clave_menu ? ' activo' : '' ?>"
-             href="<?= e($item[1]) ?>"<?= ($seccion ?? '') === $clave_menu ? ' aria-current="page"' : '' ?>>
-            <span aria-hidden="true"><?= e($item[2] ?? '•') ?></span><?= e($item[0]) ?>
+             href="<?= escapar($item[1]) ?>"<?= ($seccion ?? '') === $clave_menu ? ' aria-current="page"' : '' ?>>
+            <span aria-hidden="true"><?= escapar($item[2] ?? '•') ?></span><?= escapar($item[0]) ?>
           </a>
         <?php endforeach; ?>
       </nav>
 
       <section class="demo-contenido">
         <?php foreach ($avisos as $aviso): ?>
-          <p class="aviso aviso-<?= e($aviso['tipo']) ?>" role="status"><?= e($aviso['mensaje']) ?></p>
+          <p class="aviso aviso-<?= escapar($aviso['tipo']) ?>" role="status"><?= escapar($aviso['mensaje']) ?></p>
         <?php endforeach; ?>
         <?= $contenido ?>
       </section>

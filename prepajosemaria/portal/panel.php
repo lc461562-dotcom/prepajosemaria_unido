@@ -19,7 +19,7 @@ require __DIR__ . '/app/pagina.php';
 [$usuario, $token] = portal_inicio();
 
 $rol = (string) $usuario['rol'];
-$personaId = (string) $usuario['persona_id'];
+$id_persona = (string) $usuario['id_persona'];
 $seccion = campo('s', 20, 'get') ?: ($rol === 'alumno' ? 'resumen' : 'ficha');
 $busqueda = campo('q', 80, 'get');
 $pagina = max(1, (int) campo('pagina', 6, 'get'));
@@ -30,21 +30,21 @@ if (!in_array($rol, ['alumno', 'tutor', 'admin', 'control_escolar'], true)) {
 }
 
 /* ---- ¿De qué alumno se trata? ---- */
-$alumnoId = null;
+$id_alumno = null;
 if ($rol === 'alumno') {
-    $alumnoId = es_uuid($personaId) ? $personaId : null;
-    if ($alumnoId === null) {
+    $id_alumno = es_uuid($id_persona) ? $id_persona : null;
+    if ($id_alumno === null) {
         portal_render('Datos generales', 'ficha', vista_aviso('Tu cuenta no está ligada a un expediente de alumno. Pide apoyo en Control escolar.'));
     }
 } else {
     $pedido = campo('alumno', 40, 'get');
-    $alumnoId = es_uuid($pedido) ? $pedido : null;
+    $id_alumno = es_uuid($pedido) ? $pedido : null;
 }
 
 /* ---- Sin alumno elegido: lista ---- */
-if ($alumnoId === null) {
+if ($id_alumno === null) {
     if ($rol === 'tutor') {
-        $alumnos = datos_tutor_alumnos($token, $personaId, $busqueda);
+        $alumnos = datos_tutor_alumnos($token, $id_persona, $busqueda);
         $lista = [
             'filas' => $alumnos, 'total' => count($alumnos), 'pagina' => 1, 'paginas' => 1,
             'por_pagina' => max(1, count($alumnos)),
@@ -61,8 +61,8 @@ if ($alumnoId === null) {
 }
 
 /* ---- Con alumno ---- */
-$ficha = datos_alumno($token, $alumnoId);
-$menu = menu_portal($rol, $rol === 'alumno' ? null : $alumnoId);
+$ficha = datos_alumno($token, $id_alumno);
+$menu = menu_portal($rol, $rol === 'alumno' ? null : $id_alumno);
 
 if ($ficha === null) {
     portal_render('Alumno', 'alumnos', vista_aviso('No se encontró el expediente o no tienes permiso para verlo.'), $menu);
@@ -70,16 +70,16 @@ if ($ficha === null) {
 
 $volver = '';
 if ($rol !== 'alumno') {
-    $volver = '<div class="contenedor"><a class="boton-volver" href="panel.php?' . e(http_build_query(['q' => $busqueda, 'pagina' => $pagina])) . '">← Volver a la lista</a></div>';
+    $volver = '<div class="contenedor"><a class="boton-volver" href="panel.php?' . escapar(http_build_query(['q' => $busqueda, 'pagina' => $pagina])) . '">← Volver a la lista</a></div>';
 }
 
 $secciones = [
-    'resumen'        => ['Resumen', static fn() => vista_resumen_alumno($ficha, datos_boleta($token, $alumnoId))],
-    'ficha'          => ['Datos generales', static fn() => vista_ficha($ficha) . (es_administrativo($rol) ? vista_acciones_admin($alumnoId) : '')],
-    'horario'        => ['Horario', static fn() => vista_horario(datos_horario($token, $alumnoId))],
-    'calificaciones' => ['Calificaciones', static fn() => vista_boleta(datos_boleta($token, $alumnoId))],
-    'asistencia'     => ['Asistencias', static fn() => vista_asistencia(datos_asistencia($token, $alumnoId))],
-    'kardex'         => ['Kardex', static fn() => vista_kardex(datos_kardex($token, $alumnoId))],
+    'resumen'        => ['Resumen', static fn() => vista_resumen_alumno($ficha, datos_boleta($token, $id_alumno))],
+    'ficha'          => ['Datos generales', static fn() => vista_ficha($ficha) . (es_administrativo($rol) ? vista_acciones_admin($id_alumno) : '')],
+    'horario'        => ['Horario', static fn() => vista_horario(datos_horario($token, $id_alumno))],
+    'calificaciones' => ['Calificaciones', static fn() => vista_boleta(datos_boleta($token, $id_alumno))],
+    'asistencia'     => ['Asistencias', static fn() => vista_asistencia(datos_asistencia($token, $id_alumno))],
+    'kardex'         => ['Kardex', static fn() => vista_kardex(datos_kardex($token, $id_alumno))],
 ];
 
 if (!isset($secciones[$seccion]) || ($seccion === 'resumen' && $rol !== 'alumno')) {
@@ -87,7 +87,7 @@ if (!isset($secciones[$seccion]) || ($seccion === 'resumen' && $rol !== 'alumno'
 }
 
 $nombre_alumno = trim(($ficha['nombre'] ?? '') . ' ' . ($ficha['apellidos'] ?? ''));
-$encabezado = $rol === 'alumno' ? '' : '<div class="contenedor"><p class="panel-contexto">Alumno: <strong>' . e($nombre_alumno) . '</strong> · ' . e($ficha['matricula'] ?? '') . '</p></div>';
+$encabezado = $rol === 'alumno' ? '' : '<div class="contenedor"><p class="panel-contexto">Alumno: <strong>' . escapar($nombre_alumno) . '</strong> · ' . escapar($ficha['matricula'] ?? '') . '</p></div>';
 
 portal_render(
     $secciones[$seccion][0],

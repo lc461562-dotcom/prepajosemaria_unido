@@ -7,12 +7,12 @@ declare(strict_types=1);
  * Cada elemento: clave => [etiqueta, url]. La clave sirve para marcar la
  * sección activa. Para rediseñar el menú solo se toca este archivo y layout.php.
  *
- * @param string|null $alumno_id  Alumno en pantalla (administración y tutores).
+ * @param string|null $id_alumno  Alumno en pantalla (administración y tutores).
  */
-function menu_portal(string $rol, ?string $alumno_id = null): array
+function menu_portal(string $rol, ?string $id_alumno = null): array
 {
-    $con = static fn(string $url): string => $alumno_id !== null
-        ? $url . (str_contains($url, '?') ? '&' : '?') . 'alumno=' . rawurlencode($alumno_id)
+    $agregar_alumno = static fn(string $url): string => $id_alumno !== null
+        ? $url . (str_contains($url, '?') ? '&' : '?') . 'alumno=' . rawurlencode($id_alumno)
         : $url;
 
     $clave = ['clave' => ['Cambiar contraseña', 'clave.php', '⚿']];
@@ -28,13 +28,13 @@ function menu_portal(string $rol, ?string $alumno_id = null): array
             $menu['alumnos'] = ['Alumnos', 'panel.php', '▦'];
         }
 
-        if ($rol === 'alumno' || $alumno_id !== null) {
+        if ($rol === 'alumno' || $id_alumno !== null) {
             $menu += [
-                'ficha'           => ['Datos generales', $con('panel.php?s=ficha'), '◯'],
-                'horario'         => ['Horario', $con('panel.php?s=horario'), '◷'],
-                'calificaciones'  => ['Calificaciones', $con('panel.php?s=calificaciones'), '▤'],
-                'asistencia'      => ['Asistencias', $con('panel.php?s=asistencia'), '✓'],
-                'kardex'          => ['Kardex', $con('panel.php?s=kardex'), '❖'],
+                'ficha'           => ['Datos generales', $agregar_alumno('panel.php?s=ficha'), '◯'],
+                'horario'         => ['Horario', $agregar_alumno('panel.php?s=horario'), '◷'],
+                'calificaciones'  => ['Calificaciones', $agregar_alumno('panel.php?s=calificaciones'), '▤'],
+                'asistencia'      => ['Asistencias', $agregar_alumno('panel.php?s=asistencia'), '✓'],
+                'kardex'          => ['Kardex', $agregar_alumno('panel.php?s=kardex'), '❖'],
             ];
         }
 

@@ -8,61 +8,61 @@ require __DIR__ . '/app/pagina.php';
 
 [$usuario, $token] = portal_inicio(['administrativo']);
 
-$gid = campo('g', 40, 'get') ?: campo('g', 40);
-$gid = es_uuid($gid) ? $gid : '';
+$id_grupo = campo('g', 40, 'get') ?: campo('g', 40);
+$id_grupo = es_uuid($id_grupo) ? $id_grupo : '';
 
-function por_ok(array $r): bool
+function fue_exitosa(array $respuesta): bool
 {
-    return $r['status'] >= 200 && $r['status'] < 300;
+    return $respuesta['status'] >= 200 && $respuesta['status'] < 300;
 }
 
 /* ---------------------------- Acciones ---------------------------- */
-if ($gid !== '' && portal_validar_post()) {
+if ($id_grupo !== '' && portal_validar_post()) {
     $accion = campo('accion', 30);
-    $volver = 'grupos.php?g=' . rawurlencode($gid);
+    $volver = 'grupos.php?g=' . rawurlencode($id_grupo);
 
     if ($accion === 'crear_asignaciones') {
-        $g = sb_rest('GET', 'grupos', ['select' => 'semestre', 'id' => 'eq.' . $gid, 'limit' => 1], null, $token);
-        $sem = (int) ($g['data'][0]['semestre'] ?? 0);
-        $m = sb_rest('GET', 'materias', ['select' => 'id', 'semestre' => 'eq.' . $sem, 'activa' => 'eq.true'], null, $token);
+        $respuesta_grupo = supabase_consulta('GET', 'grupos', ['select' => 'semestre', 'id_grupo' => 'eq.' . $id_grupo, 'limit' => 1], null, $token);
+        $semestre = (int) ($respuesta_grupo['data'][0]['semestre'] ?? 0);
+        $respuesta_materias = supabase_consulta('GET', 'materias', ['select' => 'id_materia', 'semestre' => 'eq.' . $semestre, 'activa' => 'eq.true'], null, $token);
 
-        if ($sem === 0 || $m['status'] !== 200 || empty($m['data'])) {
+        if ($semestre === 0 || $respuesta_materias['status'] !== 200 || empty($respuesta_materias['data'])) {
             flash('error', 'No hay materias activas de ese semestre en el plan de estudios.');
         } else {
-            $filas = array_map(static fn($x) => ['grupo_id' => $gid, 'materia_id' => $x['id']], $m['data']);
-            $r = sb_rest('POST', 'asignaciones', ['on_conflict' => 'grupo_id,materia_id'], $filas, $token, false,
+            $filas = array_map(static fn($materia) => ['id_grupo' => $id_grupo, 'id_materia' => $materia['id_materia']], $respuesta_materias['data']);
+            $respuesta = supabase_consulta('POST', 'asignaciones', ['on_conflict' => 'id_grupo,id_materia'], $filas, $token, false,
                 'resolution=ignore-duplicates,return=minimal');
-            flash(por_ok($r) ? 'ok' : 'error', por_ok($r) ? 'Materias del semestre agregadas al grupo.' : 'No se pudo: ' . http_mensaje($r));
+            flash(fue_exitosa($respuesta) ? 'ok' : 'error', fue_exitosa($respuesta) ? 'Materias del semestre agregadas al grupo.' : 'No se pudo: ' . http_mensaje($respuesta));
         }
     } elseif ($accion === 'docente') {
-        $asig = campo('asignacion', 40);
-        $doc = campo('docente', 40);
-        if (!es_uuid($asig) || ($doc !== '' && !es_uuid($doc))) {
+        $id_asignacion = campo('asignacion', 40);
+        $id_docente = campo('docente', 40);
+        if (!es_uuid($id_asignacion) || ($id_docente !== '' && !es_uuid($id_docente))) {
             flash('error', 'Datos no válidos.');
         } else {
-            $r = sb_rest('PATCH', 'asignaciones', ['id' => 'eq.' . $asig, 'grupo_id' => 'eq.' . $gid],
-                ['docente_id' => $doc === '' ? null : $doc], $token, false, 'return=minimal');
-            flash(por_ok($r) ? 'ok' : 'error', por_ok($r) ? 'Docente actualizado.' : 'No se pudo: ' . http_mensaje($r));
+            $respuesta = supabase_consulta('PATCH', 'asignaciones', ['id_asignacion' => 'eq.' . $id_asignacion, 'id_grupo' => 'eq.' . $id_grupo],
+                ['id_docente' => $id_docente === '' ? null : $id_docente], $token, false, 'return=minimal');
+            flash(fue_exitosa($respuesta) ? 'ok' : 'error', fue_exitosa($respuesta) ? 'Docente actualizado.' : 'No se pudo: ' . http_mensaje($respuesta));
         }
     }
     redirigir($volver);
 }
 
 /* ---------------------------- Lista ---------------------------- */
-if ($gid === '') {
-    $r = sb_rest('GET', 'grupos', [
-        'select' => 'id,semestre,nombre,turno,aulas(nombre),ciclos_escolares(nombre,activo),alumno_grupo(count)',
-        'order'  => 'ciclo_id.desc,semestre.asc,nombre.asc',
+if ($id_grupo === '') {
+    $respuesta = supabase_consulta('GET', 'grupos', [
+        'select' => 'id_grupo,semestre,nombre,turno,aulas(nombre),ciclos_escolares(nombre,activo),alumno_grupo(count)',
+        'order'  => 'id_ciclo_escolar.desc,semestre.asc,nombre.asc',
     ], null, $token);
 
     $filas = '';
-    foreach (($r['status'] === 200 && is_array($r['data']) ? $r['data'] : []) as $g) {
-        $c = is_array($g['ciclos_escolares'] ?? null) ? $g['ciclos_escolares'] : [];
-        $n = (int) ($g['alumno_grupo'][0]['count'] ?? 0);
-        $filas .= '<tr><td>' . e($g['semestre'] . '° ' . $g['nombre']) . '</td><td>' . e($g['turno']) . '</td>'
-            . '<td>' . e($c['nombre'] ?? '') . (!empty($c['activo']) ? ' <span class="etiqueta-activa">activo</span>' : '') . '</td>'
-            . '<td>' . e($g['aulas']['nombre'] ?? '—') . '</td><td class="num">' . $n . '</td>'
-            . '<td><a class="boton-tabla" href="grupos.php?g=' . e($g['id']) . '">Abrir</a></td></tr>';
+    foreach (($respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : []) as $grupo_de_lista) {
+        $ciclo_escolar = is_array($grupo_de_lista['ciclos_escolares'] ?? null) ? $grupo_de_lista['ciclos_escolares'] : [];
+        $numero_alumnos = (int) ($grupo_de_lista['alumno_grupo'][0]['count'] ?? 0);
+        $filas .= '<tr><td>' . escapar($grupo_de_lista['semestre'] . '° ' . $grupo_de_lista['nombre']) . '</td><td>' . escapar($grupo_de_lista['turno']) . '</td>'
+            . '<td>' . escapar($ciclo_escolar['nombre'] ?? '') . (!empty($ciclo_escolar['activo']) ? ' <span class="etiqueta-activa">activo</span>' : '') . '</td>'
+            . '<td>' . escapar($grupo_de_lista['aulas']['nombre'] ?? '—') . '</td><td class="num">' . $numero_alumnos . '</td>'
+            . '<td><a class="boton-tabla" href="grupos.php?g=' . escapar($grupo_de_lista['id_grupo']) . '">Abrir</a></td></tr>';
     }
 
     $tabla = $filas !== ''
@@ -73,64 +73,64 @@ if ($gid === '') {
 }
 
 /* ---------------------------- Detalle ---------------------------- */
-$g = sb_rest('GET', 'grupos', [
-    'select' => 'id,semestre,nombre,turno,aulas(nombre),ciclos_escolares(nombre,activo)', 'id' => 'eq.' . $gid, 'limit' => 1,
+$respuesta_grupo = supabase_consulta('GET', 'grupos', [
+    'select' => 'id_grupo,semestre,nombre,turno,aulas(nombre),ciclos_escolares(nombre,activo)', 'id_grupo' => 'eq.' . $id_grupo, 'limit' => 1,
 ], null, $token);
 
-if ($g['status'] !== 200 || empty($g['data'][0])) {
+if ($respuesta_grupo['status'] !== 200 || empty($respuesta_grupo['data'][0])) {
     flash('error', 'No se encontró el grupo.');
     redirigir('grupos.php');
 }
-$grupo = $g['data'][0];
+$grupo = $respuesta_grupo['data'][0];
 $ciclo = is_array($grupo['ciclos_escolares'] ?? null) ? $grupo['ciclos_escolares'] : [];
 
-$docs = sb_rest('GET', 'docentes', ['select' => 'persona_id,personas(nombre,apellido_paterno,apellido_materno)', 'activo' => 'eq.true'], null, $token);
-$opciones_doc = ['' => '— Sin docente —'];
-foreach (($docs['status'] === 200 && is_array($docs['data']) ? $docs['data'] : []) as $d) {
-    $p = is_array($d['personas'] ?? null) ? $d['personas'] : [];
-    $opciones_doc[(string) $d['persona_id']] = trim(apellidos_de($p) . ', ' . ($p['nombre'] ?? ''), ', ');
+$respuesta_docentes = supabase_consulta('GET', 'docentes', ['select' => 'id_docente,personas(nombre,apellido_paterno,apellido_materno)', 'activo' => 'eq.true'], null, $token);
+$opciones_docentes = ['' => '— Sin docente —'];
+foreach (($respuesta_docentes['status'] === 200 && is_array($respuesta_docentes['data']) ? $respuesta_docentes['data'] : []) as $docente) {
+    $persona = is_array($docente['personas'] ?? null) ? $docente['personas'] : [];
+    $opciones_docentes[(string) $docente['id_docente']] = trim(apellidos_de($persona) . ', ' . ($persona['nombre'] ?? ''), ', ');
 }
-asort($opciones_doc);
+asort($opciones_docentes);
 
-$as = sb_rest('GET', 'asignaciones', [
-    'select' => 'id,docente_id,materias(nombre,clave)', 'grupo_id' => 'eq.' . $gid,
+$respuesta_asignaciones = supabase_consulta('GET', 'asignaciones', [
+    'select' => 'id_asignacion,id_docente,materias(nombre,clave)', 'id_grupo' => 'eq.' . $id_grupo,
 ], null, $token);
-$asignaciones = $as['status'] === 200 && is_array($as['data']) ? $as['data'] : [];
-usort($asignaciones, static fn($a, $b) => strcasecmp((string) ($a['materias']['nombre'] ?? ''), (string) ($b['materias']['nombre'] ?? '')));
+$asignaciones = $respuesta_asignaciones['status'] === 200 && is_array($respuesta_asignaciones['data']) ? $respuesta_asignaciones['data'] : [];
+usort($asignaciones, static fn($primera, $segunda) => strcasecmp((string) ($primera['materias']['nombre'] ?? ''), (string) ($segunda['materias']['nombre'] ?? '')));
 
 $filas = '';
-foreach ($asignaciones as $a) {
-    $filas .= '<tr><td>' . e($a['materias']['nombre'] ?? '—') . '</td>'
+foreach ($asignaciones as $asignacion) {
+    $filas .= '<tr><td>' . escapar($asignacion['materias']['nombre'] ?? '—') . '</td>'
         . '<td><form method="post" action="grupos.php" class="form-en-linea">' . csrf_campo()
-        . '<input type="hidden" name="g" value="' . e($gid) . '"><input type="hidden" name="accion" value="docente">'
-        . '<input type="hidden" name="asignacion" value="' . e($a['id']) . '">'
-        . '<select name="docente" aria-label="Docente de ' . e($a['materias']['nombre'] ?? '') . '">';
-    foreach ($opciones_doc as $val => $txt) {
-        $filas .= '<option value="' . e((string) $val) . '"' . ((string) $val === (string) ($a['docente_id'] ?? '') ? ' selected' : '') . '>' . e($txt) . '</option>';
+        . '<input type="hidden" name="g" value="' . escapar($id_grupo) . '"><input type="hidden" name="accion" value="docente">'
+        . '<input type="hidden" name="asignacion" value="' . escapar($asignacion['id_asignacion']) . '">'
+        . '<select name="docente" aria-label="Docente de ' . escapar($asignacion['materias']['nombre'] ?? '') . '">';
+    foreach ($opciones_docentes as $valor_opcion => $texto_opcion) {
+        $filas .= '<option value="' . escapar((string) $valor_opcion) . '"' . ((string) $valor_opcion === (string) ($asignacion['id_docente'] ?? '') ? ' selected' : '') . '>' . escapar($texto_opcion) . '</option>';
     }
     $filas .= '</select> <button type="submit" class="boton-tabla">Guardar</button></form></td>'
-        . '<td><a class="boton-tabla" href="captura.php?a=' . e($a['id']) . '">Capturar</a></td></tr>';
+        . '<td><a class="boton-tabla" href="captura.php?a=' . escapar($asignacion['id_asignacion']) . '">Capturar</a></td></tr>';
 }
 
 $materias = $filas !== ''
     ? '<div class="tabla-scroll"><table class="tabla-panel"><thead><tr><th>Materia</th><th>Docente</th><th></th></tr></thead><tbody>' . $filas . '</tbody></table></div>'
     : '<p class="panel-vacio">El grupo aún no tiene materias.</p>';
 $materias .= '<form method="post" action="grupos.php" class="form-en-linea">' . csrf_campo()
-    . '<input type="hidden" name="g" value="' . e($gid) . '"><input type="hidden" name="accion" value="crear_asignaciones">'
-    . '<button type="submit" class="boton-tabla">Agregar las materias del semestre ' . e((string) $grupo['semestre']) . '</button></form>';
+    . '<input type="hidden" name="g" value="' . escapar($id_grupo) . '"><input type="hidden" name="accion" value="crear_asignaciones">'
+    . '<button type="submit" class="boton-tabla">Agregar las materias del semestre ' . escapar((string) $grupo['semestre']) . '</button></form>';
 
-$alumnos = datos_alumnos_grupo($token, $gid);
+$alumnos = datos_alumnos_grupo($token, $id_grupo);
 $lista = '';
-foreach ($alumnos as $al) {
-    $lista .= '<tr><td>' . e($al['matricula']) . '</td><td>' . e($al['apellidos'] . ', ' . $al['nombre']) . '</td>'
-        . '<td><a class="boton-tabla" href="panel.php?alumno=' . e($al['id']) . '">Ver</a></td></tr>';
+foreach ($alumnos as $alumno) {
+    $lista .= '<tr><td>' . escapar($alumno['matricula']) . '</td><td>' . escapar($alumno['apellidos'] . ', ' . $alumno['nombre']) . '</td>'
+        . '<td><a class="boton-tabla" href="panel.php?alumno=' . escapar($alumno['id_alumno']) . '">Ver</a></td></tr>';
 }
-$tabla_al = $lista !== ''
+$tabla_alumnos = $lista !== ''
     ? '<div class="tabla-scroll"><table class="tabla-panel"><thead><tr><th>Matrícula</th><th>Alumno</th><th></th></tr></thead><tbody>' . $lista . '</tbody></table></div>'
     : '<p class="panel-vacio">Sin alumnos en este grupo.</p>';
 
 $titulo = $grupo['semestre'] . '° ' . $grupo['nombre'] . ' · ' . $grupo['turno'];
 portal_render($titulo, 'grupos', '<div class="contenedor"><a class="boton-volver" href="grupos.php">← Todos los grupos</a>'
-    . tarjeta($titulo . ' — ciclo ' . ($ciclo['nombre'] ?? ''), '<p class="panel-contexto">' . count($alumnos) . ' alumnos · aula ' . e($grupo['aulas']['nombre'] ?? '—') . '</p>')
+    . tarjeta($titulo . ' — ciclo ' . ($ciclo['nombre'] ?? ''), '<p class="panel-contexto">' . count($alumnos) . ' alumnos · aula ' . escapar($grupo['aulas']['nombre'] ?? '—') . '</p>')
     . tarjeta('Materias y docentes', $materias)
-    . tarjeta('Alumnos', $tabla_al) . '</div>');
+    . tarjeta('Alumnos', $tabla_alumnos) . '</div>');

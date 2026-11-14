@@ -8,12 +8,12 @@ declare(strict_types=1);
  * Las vistas ya resuelven los joins; aquí solo se piden columnas y orden.
  */
 
-function datos_alumno(string $token, string $alumno_id): ?array
+function datos_alumno(string $token, string $id_alumno): ?array
 {
-    $respuesta = sb_rest('GET', 'vista_alumno_detalle', [
-        'select' => '*',
-        'id'     => 'eq.' . $alumno_id,
-        'limit'  => 1,
+    $respuesta = supabase_consulta('GET', 'vista_alumno_detalle', [
+        'select'    => '*',
+        'id_alumno' => 'eq.' . $id_alumno,
+        'limit'     => 1,
     ], null, $token);
 
     if ($respuesta['status'] !== 200 || !is_array($respuesta['data']) || $respuesta['data'] === []) {
@@ -26,34 +26,34 @@ function datos_alumno(string $token, string $alumno_id): ?array
     return $respuesta['data'][0];
 }
 
-function datos_horario(string $token, string $alumno_id): array
+function datos_horario(string $token, string $id_alumno): array
 {
-    $respuesta = sb_rest('GET', 'vista_horario_alumno', [
-        'select' => '*',
-        'alumno_id' => 'eq.' . $alumno_id,
-        'order'  => 'dia.asc,hora_inicio.asc',
+    $respuesta = supabase_consulta('GET', 'vista_horario_alumno', [
+        'select'    => '*',
+        'id_alumno' => 'eq.' . $id_alumno,
+        'order'     => 'dia_semana.asc,hora_inicio.asc',
     ], null, $token);
 
     return $respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : [];
 }
 
-function datos_boleta(string $token, string $alumno_id): array
+function datos_boleta(string $token, string $id_alumno): array
 {
-    $respuesta = sb_rest('GET', 'vista_boleta', [
-        'select' => '*',
-        'alumno_id' => 'eq.' . $alumno_id,
-        'order'  => 'orden.asc,materia.asc',
+    $respuesta = supabase_consulta('GET', 'vista_boleta', [
+        'select'    => '*',
+        'id_alumno' => 'eq.' . $id_alumno,
+        'order'     => 'orden.asc,materia.asc',
     ], null, $token);
 
     return $respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : [];
 }
 
-function datos_asistencia(string $token, string $alumno_id): array
+function datos_asistencia(string $token, string $id_alumno): array
 {
-    $respuesta = sb_rest('GET', 'vista_asistencia_resumen', [
-        'select' => '*',
-        'alumno_id' => 'eq.' . $alumno_id,
-        'order'  => 'materia.asc',
+    $respuesta = supabase_consulta('GET', 'vista_asistencia_resumen', [
+        'select'    => '*',
+        'id_alumno' => 'eq.' . $id_alumno,
+        'order'     => 'materia.asc',
     ], null, $token);
 
     return $respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : [];
@@ -70,7 +70,7 @@ function datos_lista_alumnos(string $token, string $busqueda, int $pagina, int $
     $por_pagina = max(5, min(100, $por_pagina));
 
     $consulta = [
-        'select' => 'id,matricula,nombre,apellidos,semestre,grupo,turno,ciclo',
+        'select' => 'id_alumno,matricula,nombre,apellidos,semestre,grupo,turno,ciclo',
         'order'  => 'apellidos.asc,nombre.asc',
         'limit'  => $por_pagina,
         'offset' => ($pagina - 1) * $por_pagina,
@@ -87,7 +87,7 @@ function datos_lista_alumnos(string $token, string $busqueda, int $pagina, int $
         }
     }
 
-    $respuesta = sb_rest(
+    $respuesta = supabase_consulta(
         'GET',
         'vista_alumno_detalle',
         $consulta,
@@ -124,44 +124,44 @@ function datos_lista_alumnos(string $token, string $busqueda, int $pagina, int $
 }
 
 /** Materias y grupos que imparte un docente. */
-function datos_docente_asignaciones(string $token, string $persona_id): array
+function datos_docente_asignaciones(string $token, string $id_persona): array
 {
-    $respuesta = sb_rest('GET', 'asignaciones', [
-        'select' => 'id,grupos(semestre,nombre,turno),materias(nombre,clave)',
-        'docente_id' => 'eq.' . $persona_id,
+    $respuesta = supabase_consulta('GET', 'asignaciones', [
+        'select'     => 'id_asignacion,grupos(semestre,nombre,turno),materias(nombre,clave)',
+        'id_docente' => 'eq.' . $id_persona,
     ], null, $token);
 
     return $respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : [];
 }
 
 /** Alumnos vinculados a un tutor, con búsqueda opcional. */
-function datos_tutor_alumnos(string $token, string $persona_id, string $busqueda = ''): array
+function datos_tutor_alumnos(string $token, string $id_persona, string $busqueda = ''): array
 {
-    $vinculos = sb_rest('GET', 'alumno_tutor', [
-        'select' => 'alumno_id',
-        'tutor_id' => 'eq.' . $persona_id,
+    $vinculos = supabase_consulta('GET', 'alumno_tutor', [
+        'select' => 'id_alumno',
+        'id_tutor' => 'eq.' . $id_persona,
     ], null, $token);
 
     if ($vinculos['status'] !== 200 || !is_array($vinculos['data']) || $vinculos['data'] === []) {
         return [];
     }
 
-    $ids = [];
+    $ids_alumnos = [];
     foreach ($vinculos['data'] as $vinculo) {
-        $id = (string) ($vinculo['alumno_id'] ?? '');
-        if (es_uuid($id)) {
-            $ids[] = $id;
+        $id_alumno_vinculado = (string) ($vinculo['id_alumno'] ?? '');
+        if (es_uuid($id_alumno_vinculado)) {
+            $ids_alumnos[] = $id_alumno_vinculado;
         }
     }
 
-    if ($ids === []) {
+    if ($ids_alumnos === []) {
         return [];
     }
 
     $consulta = [
-        'select' => 'id,matricula,nombre,apellidos,semestre,grupo,turno,ciclo',
-        'id'     => 'in.(' . implode(',', $ids) . ')',
-        'order'  => 'apellidos.asc,nombre.asc',
+        'select'    => 'id_alumno,matricula,nombre,apellidos,semestre,grupo,turno,ciclo',
+        'id_alumno' => 'in.(' . implode(',', $ids_alumnos) . ')',
+        'order'     => 'apellidos.asc,nombre.asc',
     ];
 
     $busqueda = trim($busqueda);
@@ -174,18 +174,18 @@ function datos_tutor_alumnos(string $token, string $persona_id, string $busqueda
         }
     }
 
-    $respuesta = sb_rest('GET', 'vista_alumno_detalle', $consulta, null, $token);
+    $respuesta = supabase_consulta('GET', 'vista_alumno_detalle', $consulta, null, $token);
 
     return $respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : [];
 }
 
-/** Historial por ciclo (vista_kardex, migración 0009). */
-function datos_kardex(string $token, string $alumno_id): array
+/** Historial por ciclo (vista_kardex). */
+function datos_kardex(string $token, string $id_alumno): array
 {
-    $respuesta = sb_rest('GET', 'vista_kardex', [
-        'select' => '*',
-        'alumno_id' => 'eq.' . $alumno_id,
-        'order'  => 'ciclo.asc,semestre.asc,materia.asc',
+    $respuesta = supabase_consulta('GET', 'vista_kardex', [
+        'select'    => '*',
+        'id_alumno' => 'eq.' . $id_alumno,
+        'order'     => 'ciclo.asc,semestre.asc,materia.asc',
     ], null, $token);
 
     return $respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : [];
@@ -194,99 +194,99 @@ function datos_kardex(string $token, string $alumno_id): array
 /* ---------------------------- Docentes ------------------------------ */
 
 /** Asignaciones (materia + grupo) de un docente, con el ciclo de cada grupo. */
-function datos_cargas_docente(string $token, string $persona_id): array
+function datos_cargas_docente(string $token, string $id_persona): array
 {
-    $r = sb_rest('GET', 'asignaciones', [
-        'select'     => 'id,docente_id,grupos(id,semestre,nombre,turno,aulas(nombre),ciclo_id,ciclos_escolares(nombre,activo)),materias(nombre,clave)',
-        'docente_id' => 'eq.' . $persona_id,
+    $respuesta = supabase_consulta('GET', 'asignaciones', [
+        'select'     => 'id_asignacion,id_docente,grupos(id_grupo,semestre,nombre,turno,aulas(nombre),id_ciclo_escolar,ciclos_escolares(nombre,activo)),materias(nombre,clave)',
+        'id_docente' => 'eq.' . $id_persona,
     ], null, $token);
 
-    return $r['status'] === 200 && is_array($r['data']) ? $r['data'] : [];
+    return $respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : [];
 }
 
-function datos_asignacion(string $token, string $id): ?array
+function datos_asignacion(string $token, string $id_asignacion): ?array
 {
-    $r = sb_rest('GET', 'asignaciones', [
-        'select' => 'id,docente_id,grupo_id,grupos(id,semestre,nombre,turno,ciclo_id,ciclos_escolares(nombre,activo)),materias(nombre,clave)',
-        'id'     => 'eq.' . $id,
-        'limit'  => 1,
+    $respuesta = supabase_consulta('GET', 'asignaciones', [
+        'select'        => 'id_asignacion,id_docente,id_grupo,grupos(id_grupo,semestre,nombre,turno,id_ciclo_escolar,ciclos_escolares(nombre,activo)),materias(nombre,clave)',
+        'id_asignacion' => 'eq.' . $id_asignacion,
+        'limit'         => 1,
     ], null, $token);
 
-    return $r['status'] === 200 && is_array($r['data']) && $r['data'] !== [] ? $r['data'][0] : null;
+    return $respuesta['status'] === 200 && is_array($respuesta['data']) && $respuesta['data'] !== [] ? $respuesta['data'][0] : null;
 }
 
 /** Alumnos activos de un grupo, ordenados por apellidos. */
-function datos_alumnos_grupo(string $token, string $grupo_id): array
+function datos_alumnos_grupo(string $token, string $id_grupo): array
 {
-    $r = sb_rest('GET', 'alumno_grupo', [
-        'select'   => 'alumno_id,alumnos(matricula,personas(nombre,apellido_paterno,apellido_materno))',
-        'grupo_id' => 'eq.' . $grupo_id,
+    $respuesta = supabase_consulta('GET', 'alumno_grupo', [
+        'select'   => 'id_alumno,alumnos(matricula,personas(nombre,apellido_paterno,apellido_materno))',
+        'id_grupo' => 'eq.' . $id_grupo,
         'activo'   => 'eq.true',
     ], null, $token);
 
-    if ($r['status'] !== 200 || !is_array($r['data'])) {
+    if ($respuesta['status'] !== 200 || !is_array($respuesta['data'])) {
         return [];
     }
 
     $alumnos = [];
-    foreach ($r['data'] as $fila) {
-        $al = is_array($fila['alumnos'] ?? null) ? $fila['alumnos'] : [];
-        $pe = is_array($al['personas'] ?? null) ? $al['personas'] : [];
+    foreach ($respuesta['data'] as $fila) {
+        $alumno = is_array($fila['alumnos'] ?? null) ? $fila['alumnos'] : [];
+        $persona = is_array($alumno['personas'] ?? null) ? $alumno['personas'] : [];
         $alumnos[] = [
-            'id'         => (string) $fila['alumno_id'],
-            'matricula'  => (string) ($al['matricula'] ?? ''),
-            'nombre'     => (string) ($pe['nombre'] ?? ''),
-            'apellidos'  => apellidos_de($pe),
+            'id_alumno' => (string) $fila['id_alumno'],
+            'matricula' => (string) ($alumno['matricula'] ?? ''),
+            'nombre'    => (string) ($persona['nombre'] ?? ''),
+            'apellidos' => apellidos_de($persona),
         ];
     }
 
-    usort($alumnos, static fn($a, $b) => strcasecmp($a['apellidos'] . $a['nombre'], $b['apellidos'] . $b['nombre']));
+    usort($alumnos, static fn($primero, $segundo) => strcasecmp($primero['apellidos'] . $primero['nombre'], $segundo['apellidos'] . $segundo['nombre']));
 
     return $alumnos;
 }
 
-function datos_periodos(string $token, string $ciclo_id): array
+function datos_periodos(string $token, string $id_ciclo_escolar): array
 {
-    $r = sb_rest('GET', 'periodos_evaluacion', [
-        'select'   => 'id,nombre,orden',
-        'ciclo_id' => 'eq.' . $ciclo_id,
-        'order'    => 'orden.asc',
+    $respuesta = supabase_consulta('GET', 'periodos_evaluacion', [
+        'select'           => 'id_periodo_evaluacion,nombre,orden',
+        'id_ciclo_escolar' => 'eq.' . $id_ciclo_escolar,
+        'order'            => 'orden.asc',
     ], null, $token);
 
-    return $r['status'] === 200 && is_array($r['data']) ? $r['data'] : [];
+    return $respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : [];
 }
 
-/** @return array<string,string> alumno_id => valor */
-function datos_calificaciones_asignacion(string $token, string $asignacion_id, string $periodo_id): array
+/** @return array<string,string> id_alumno => calificacion */
+function datos_calificaciones_asignacion(string $token, string $id_asignacion, string $id_periodo_evaluacion): array
 {
-    $r = sb_rest('GET', 'calificaciones', [
-        'select'        => 'alumno_id,valor',
-        'asignacion_id' => 'eq.' . $asignacion_id,
-        'periodo_id'    => 'eq.' . $periodo_id,
+    $respuesta = supabase_consulta('GET', 'calificaciones', [
+        'select'                => 'id_alumno,calificacion',
+        'id_asignacion'         => 'eq.' . $id_asignacion,
+        'id_periodo_evaluacion' => 'eq.' . $id_periodo_evaluacion,
     ], null, $token);
 
     $mapa = [];
-    if ($r['status'] === 200 && is_array($r['data'])) {
-        foreach ($r['data'] as $f) {
-            $mapa[(string) $f['alumno_id']] = (string) $f['valor'];
+    if ($respuesta['status'] === 200 && is_array($respuesta['data'])) {
+        foreach ($respuesta['data'] as $calificacion) {
+            $mapa[(string) $calificacion['id_alumno']] = (string) $calificacion['calificacion'];
         }
     }
     return $mapa;
 }
 
-/** @return array<string,string> alumno_id => estado */
-function datos_asistencias_asignacion(string $token, string $asignacion_id, string $fecha): array
+/** @return array<string,string> id_alumno => estado */
+function datos_asistencias_asignacion(string $token, string $id_asignacion, string $fecha): array
 {
-    $r = sb_rest('GET', 'asistencias', [
-        'select'        => 'alumno_id,estado',
-        'asignacion_id' => 'eq.' . $asignacion_id,
+    $respuesta = supabase_consulta('GET', 'asistencias', [
+        'select'        => 'id_alumno,estado',
+        'id_asignacion' => 'eq.' . $id_asignacion,
         'fecha'         => 'eq.' . $fecha,
     ], null, $token);
 
     $mapa = [];
-    if ($r['status'] === 200 && is_array($r['data'])) {
-        foreach ($r['data'] as $f) {
-            $mapa[(string) $f['alumno_id']] = (string) $f['estado'];
+    if ($respuesta['status'] === 200 && is_array($respuesta['data'])) {
+        foreach ($respuesta['data'] as $asistencia) {
+            $mapa[(string) $asistencia['id_alumno']] = (string) $asistencia['estado'];
         }
     }
     return $mapa;

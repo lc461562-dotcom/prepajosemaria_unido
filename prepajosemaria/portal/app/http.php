@@ -27,13 +27,13 @@ function http_json(
     }
 
     $respuesta_cabeceras = [];
-    $ch = curl_init($url);
+    $conexion_curl = curl_init($url);
 
-    if ($ch === false) {
+    if ($conexion_curl === false) {
         return ['status' => 0, 'data' => null, 'error' => 'No se pudo iniciar cURL.', 'headers' => []];
     }
 
-    curl_setopt_array($ch, [
+    curl_setopt_array($conexion_curl, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CUSTOMREQUEST  => $metodo,
         CURLOPT_CONNECTTIMEOUT => 5,
@@ -68,23 +68,23 @@ function http_json(
 
     // Certificados de confianza propios (XAMPP en Windows suele no traerlos configurados).
     // La verificación SSL NUNCA se desactiva: solo se indica dónde están los certificados.
-    $ca = function_exists('config') ? (string) config('ca_bundle', '') : '';
-    if ($ca !== '' && is_file($ca)) {
-        curl_setopt($ch, CURLOPT_CAINFO, $ca);
+    $certificados = function_exists('config') ? (string) config('ca_bundle', '') : '';
+    if ($certificados !== '' && is_file($certificados)) {
+        curl_setopt($conexion_curl, CURLOPT_CAINFO, $certificados);
     }
 
     if ($cuerpo !== null) {
-        $json = json_encode($cuerpo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if ($json === false) {
+        $cuerpo_json = json_encode($cuerpo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($cuerpo_json === false) {
             return ['status' => 0, 'data' => null, 'error' => 'No se pudo codificar el cuerpo JSON.', 'headers' => []];
         }
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $json);
+        curl_setopt($conexion_curl, CURLOPT_POSTFIELDS, $cuerpo_json);
     }
 
-    $texto  = curl_exec($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    $errno  = curl_errno($ch);
-    $error  = $errno ? curl_error($ch) : null;
+    $texto  = curl_exec($conexion_curl);
+    $codigo_estado = (int) curl_getinfo($conexion_curl, CURLINFO_RESPONSE_CODE);
+    $numero_error  = curl_errno($conexion_curl);
+    $error  = $numero_error ? curl_error($conexion_curl) : null;
 
 
     if ($texto === false) {
@@ -100,9 +100,9 @@ function http_json(
     }
 
     return [
-        'status'  => $status,
+        'status'  => $codigo_estado,
         'data'    => $datos,
-        'error'   => $status >= 400 ? ($error ?: 'HTTP ' . $status) : $error,
+        'error'   => $codigo_estado >= 400 ? ($error ?: 'HTTP ' . $codigo_estado) : $error,
         'headers' => $respuesta_cabeceras,
     ];
 }

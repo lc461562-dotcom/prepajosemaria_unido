@@ -41,8 +41,8 @@ echo "DIAGNÓSTICO DEL PORTAL" . PHP_EOL . str_repeat('=', 60) . PHP_EOL . PHP_E
 echo "1. Servidor PHP" . PHP_EOL;
 linea(version_compare(PHP_VERSION, '8.1.0', '>=') ? 'ok' : 'mal',
     'PHP ' . PHP_VERSION . ' (el portal necesita 8.1 o más)');
-foreach (['curl', 'openssl', 'mbstring', 'json'] as $ext) {
-    linea(extension_loaded($ext) ? 'ok' : 'mal', "Extensión $ext " . (extension_loaded($ext) ? 'activa' : 'NO activa: actívala en php.ini'));
+foreach (['curl', 'openssl', 'mbstring', 'json'] as $extension) {
+    linea(extension_loaded($extension) ? 'ok' : 'mal', "Extensión $extension " . (extension_loaded($extension) ? 'activa' : 'NO activa: actívala en php.ini'));
 }
 
 /* 2. Archivo .env */
@@ -53,7 +53,7 @@ linea(config('env_encontrado') ? 'ok' : 'mal',
         : 'NO se encontró ' . config('env_archivo') . ' → copia .env.example como .env');
 
 $url = (string) config('supabase_url', '');
-$anon = (string) config('supabase_anon_key', '');
+$llave_publica = (string) config('supabase_anon_key', '');
 $servicio = (string) config('supabase_service_key', '');
 
 if ($url === '') {
@@ -64,14 +64,14 @@ if ($url === '') {
     linea('ok', 'SUPABASE_URL: ' . $url);
 }
 
-if ($anon === '') {
+if ($llave_publica === '') {
     linea('mal', 'SUPABASE_ANON_KEY está vacía (Project Settings → API Keys → publishable).');
-} elseif (str_starts_with($anon, 'sb_secret_')) {
+} elseif (str_starts_with($llave_publica, 'sb_secret_')) {
     linea('mal', 'SUPABASE_ANON_KEY tiene una llave SECRETA. Ahí va la «publishable» (sb_publishable_…).');
-} elseif (!str_starts_with($anon, 'sb_publishable_') && !str_starts_with($anon, 'eyJ')) {
+} elseif (!str_starts_with($llave_publica, 'sb_publishable_') && !str_starts_with($llave_publica, 'eyJ')) {
     linea('mal', 'SUPABASE_ANON_KEY no tiene formato conocido (debe empezar con sb_publishable_ o eyJ).');
 } else {
-    linea('ok', 'SUPABASE_ANON_KEY con formato válido (' . strlen($anon) . ' caracteres).');
+    linea('ok', 'SUPABASE_ANON_KEY con formato válido (' . strlen($llave_publica) . ' caracteres).');
 }
 
 if ($servicio === '') {
@@ -91,12 +91,12 @@ if ($problemas > 0) {
 
 /* 3. Conexión y certificados */
 echo PHP_EOL . "3. Conexión con Supabase (HTTPS)" . PHP_EOL;
-$ca = (string) config('ca_bundle', '');
-if ($ca !== '') {
-    linea(is_file($ca) ? 'info' : 'mal', 'SSL_CA_BUNDLE: ' . $ca . (is_file($ca) ? '' : ' (el archivo NO existe)'));
+$certificados = (string) config('ca_bundle', '');
+if ($certificados !== '') {
+    linea(is_file($certificados) ? 'info' : 'mal', 'SSL_CA_BUNDLE: ' . $certificados . (is_file($certificados) ? '' : ' (el archivo NO existe)'));
 }
 
-$salud = http_json('GET', $url . '/auth/v1/health', ['apikey: ' . $anon, 'Accept: application/json']);
+$salud = http_json('GET', $url . '/auth/v1/health', ['apikey: ' . $llave_publica, 'Accept: application/json']);
 
 if ($salud['status'] === 0) {
     $detalle = (string) $salud['error'];
@@ -123,38 +123,44 @@ if ($salud['status'] === 200) {
 
 /* 4. Tablas (con la llave pública; RLS devuelve [] sin sesión, y eso es lo correcto) */
 echo PHP_EOL . "4. Base de datos instalada" . PHP_EOL;
-foreach (['perfiles' => ['id', '0001-0002'], 'alumnos' => ['persona_id', '0001-0002'], 'aspirantes' => ['id', '0003/0006'], 'intentos_login' => ['id', '0005'], 'colonias' => ['id', '0010']] as $tabla => [$columna, $migracion]) {
-    $r = sb_rest('GET', $tabla, ['select' => $columna, 'limit' => 1]);
-    $codigo = is_array($r['data']) ? (string) ($r['data']['code'] ?? '') : '';
+// Cada tabla con su llave primaria: si la columna no existe, la base es de una versión anterior.
+$tablas_clave = [
+    'perfiles' => 'id_perfil', 'alumnos' => 'id_alumno', 'aspirantes' => 'id_aspirante',
+    'seguimientos_aspirante' => 'id_seguimiento', 'intentos_inicio_sesion' => 'id_intento', 'colonias' => 'id_colonia',
+];
+foreach ($tablas_clave as $tabla => $columna) {
+    $respuesta = supabase_consulta('GET', $tabla, ['select' => $columna, 'limit' => 1]);
+    $codigo = is_array($respuesta['data']) ? (string) ($respuesta['data']['code'] ?? '') : '';
 
-    if ($r['status'] === 200) {
-        linea('ok', "Tabla $tabla existe (migración $migracion).");
-    } elseif ($r['status'] === 404 || $codigo === 'PGRST205' || $codigo === '42P01') {
-        linea($tabla === 'intentos_login' ? 'aviso' : 'mal', $tabla === 'colonias'
-            ? 'La base no tiene la versión normalizada → ejecuta base-de-datos/01_esquema.sql (o, para conservar datos, base-de-datos/opcional/0010_conservar_datos.sql). Ver docs/instalacion.md.'
-            : "Tabla $tabla NO existe en este proyecto → ejecuta base-de-datos/01_esquema.sql y 02_catalogos.sql en el SQL Editor (ver docs/instalacion.md).");
-    } elseif ($r['status'] === 401 || $r['status'] === 403 || $codigo === '42501') {
+    if ($respuesta['status'] === 200) {
+        linea('ok', "Tabla $tabla existe.");
+    } elseif ($respuesta['status'] === 404 || $codigo === 'PGRST205' || $codigo === '42P01') {
+        linea('mal', "Tabla $tabla NO existe en este proyecto → ejecuta base-de-datos/01_tablas.sql, 02_seguridad_y_funciones.sql y 03_catalogos.sql en el SQL Editor (ver docs/instalacion.md).");
+    } elseif ($codigo === '42703' || $codigo === 'PGRST204') {
+        linea('mal', "La tabla $tabla no tiene la columna $columna: la base es de una versión anterior (nombres viejos). "
+            . 'Vuelve a ejecutar base-de-datos/01_tablas.sql, 02_seguridad_y_funciones.sql y 03_catalogos.sql (ver docs/instalacion.md).');
+    } elseif ($respuesta['status'] === 401 || $respuesta['status'] === 403 || $codigo === '42501') {
         linea('ok', "Tabla $tabla existe y está protegida (sin sesión no se puede leer: es lo esperado).");
     } else {
-        linea('aviso', "Tabla $tabla: HTTP " . $r['status'] . ' ' . http_mensaje($r));
+        linea('aviso', "Tabla $tabla: HTTP " . $respuesta['status'] . ' ' . http_mensaje($respuesta));
     }
 }
 
 /* 5. Llave de servidor */
 if ($servicio !== '') {
     echo PHP_EOL . "5. Llave de servidor" . PHP_EOL;
-    $r = sb_rest('GET', 'perfiles', ['select' => 'id,rol,activo', 'limit' => 50], null, null, true);
-    if ($r['status'] === 200 && is_array($r['data'])) {
-        $total = count($r['data']);
+    $respuesta = supabase_consulta('GET', 'perfiles', ['select' => 'id_perfil,rol,activo', 'limit' => 50], null, null, true);
+    if ($respuesta['status'] === 200 && is_array($respuesta['data'])) {
+        $total = count($respuesta['data']);
         linea('ok', "La llave secreta funciona. Perfiles encontrados: $total" . ($total === 50 ? ' (o más)' : '') . '.');
         if ($total === 0) {
             linea('aviso', 'No hay ningún perfil: una cuenta de Authentication sin fila en «perfiles» NO puede entrar. Ver docs/instalacion.md, «Crear el primer administrador».');
         } else {
-            $roles = array_count_values(array_map(static fn($p) => (string) ($p['rol'] ?? '?'), $r['data']));
+            $roles = array_count_values(array_map(static fn($perfil) => (string) ($perfil['rol'] ?? '?'), $respuesta['data']));
             linea('info', 'Roles: ' . json_encode($roles, JSON_UNESCAPED_UNICODE));
         }
     } else {
-        linea('mal', 'La llave secreta no funcionó (HTTP ' . $r['status'] . '): ' . http_mensaje($r));
+        linea('mal', 'La llave secreta no funcionó (HTTP ' . $respuesta['status'] . '): ' . http_mensaje($respuesta));
     }
 }
 

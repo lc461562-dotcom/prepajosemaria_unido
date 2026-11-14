@@ -17,14 +17,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !csrf_valido()) {
     redirigir($volver);
 }
 
-$persona = campo('persona', 40);
-if (!es_uuid($persona) || !servicio_listo()) {
+$id_persona = campo('id_persona', 40);
+if (!es_uuid($id_persona) || !servicio_listo()) {
     flash('error', 'No se pudo restablecer la contraseña.');
     redirigir($volver);
 }
 
-$r = srv('GET', 'perfiles', ['select' => 'id,rol', 'persona_id' => 'eq.' . $persona, 'limit' => 1]);
-$perfil = srv_ok($r) && !empty($r['data'][0]) ? $r['data'][0] : null;
+$respuesta = supabase_consulta_servidor('GET', 'perfiles', ['select' => 'id_perfil,rol', 'id_persona' => 'eq.' . $id_persona, 'limit' => 1]);
+$perfil = respuesta_exitosa($respuesta) && !empty($respuesta['data'][0]) ? $respuesta['data'][0] : null;
 
 if ($perfil === null) {
     flash('error', 'Esa persona no tiene cuenta de acceso.');
@@ -36,16 +36,16 @@ if (in_array($perfil['rol'], ['admin', 'control_escolar'], true) && (string) $us
 }
 
 $clave = clave_temporal();
-if (!auth_admin_clave((string) $perfil['id'], $clave)) {
+if (!cambiar_contrasena_cuenta((string) $perfil['id_perfil'], $clave)) {
     flash('error', 'No se pudo cambiar la contraseña en Supabase.');
     redirigir($volver);
 }
 
-srv('PATCH', 'perfiles', ['id' => 'eq.' . $perfil['id']], ['debe_cambiar_password' => true], 'return=minimal');
-bitacora_registrar($usuario, 'restablecer_clave', 'perfiles', (string) $perfil['id']);
+supabase_consulta_servidor('PATCH', 'perfiles', ['id_perfil' => 'eq.' . $perfil['id_perfil']], ['debe_cambiar_contrasena' => true], 'return=minimal');
+bitacora_registrar($usuario, 'restablecer_clave', 'perfiles', (string) $perfil['id_perfil']);
 
 header('Cache-Control: no-store');
 portal_render('Contraseña restablecida', 'alumnos', '<div class="contenedor"><div class="credenciales"><h3>Contraseña restablecida</h3>'
-    . '<p>Contraseña temporal: <strong><code>' . e($clave) . '</code></strong></p>'
+    . '<p>Contraseña temporal: <strong><code>' . escapar($clave) . '</code></strong></p>'
     . '<p>Solo se muestra ahora. La persona deberá cambiarla al entrar.</p>'
-    . '<p><a class="boton-tabla" href="' . e($volver) . '">Volver</a></p></div></div>');
+    . '<p><a class="boton-tabla" href="' . escapar($volver) . '">Volver</a></p></div></div>');

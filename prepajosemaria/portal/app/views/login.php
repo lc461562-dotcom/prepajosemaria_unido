@@ -12,13 +12,13 @@
     <h2 id="titulo-acceso">Inicia sesión</h2>
 
     <?php if ($error !== ''): ?>
-      <p class="portal-error" role="alert"><?= e($error) ?></p>
+      <p class="portal-error" role="alert"><?= escapar($error) ?></p>
     <?php endif; ?>
 
     <label for="identificador">Usuario o matrícula</label>
     <input type="text" id="identificador" name="identificador" autocomplete="username"
            spellcheck="false" autocapitalize="none" maxlength="120" required
-           placeholder="Ej. 26-0101 o tu correo" value="<?= e($identificador) ?>" autofocus>
+           placeholder="Ej. 26-0101 o tu correo" value="<?= escapar($identificador) ?>" autofocus>
 
     <label for="clave">Contraseña</label>
     <div class="portal-clave-wrap">

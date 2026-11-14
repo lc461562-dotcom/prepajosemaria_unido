@@ -11,7 +11,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 // Si ya hay sesión, no tiene caso pedir la contraseña otra vez.
-if (auth_usuario() !== null) {
+if (acceso_usuario() !== null) {
     redirigir('panel.php');
 }
 
@@ -25,7 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $identificador = (string) ($_POST['identificador'] ?? '');
         $clave = (string) ($_POST['clave'] ?? '');
 
-        $resultado = auth_intentar($identificador, $clave);
+        $resultado = acceso_intentar($identificador, $clave);
 
         if ($resultado['ok']) {
             redirigir('panel.php');

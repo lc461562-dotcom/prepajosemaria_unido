@@ -17,7 +17,7 @@ const PORTAL_MAX_INTENTOS = 5;
 const PORTAL_VENTANA_INTENTOS = 900; // 15 minutos
 
 /** Inicia sesión. Devuelve ['ok' => bool, 'error' => ?string]. */
-function auth_intentar(string $identificador, string $clave): array
+function acceso_intentar(string $identificador, string $clave): array
 {
     $identificador = trim($identificador);
 
@@ -45,7 +45,7 @@ function auth_intentar(string $identificador, string $clave): array
 
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
 
-    if (auth_intentos_fallidos($identificador, $ip) >= PORTAL_MAX_INTENTOS) {
+    if (acceso_intentos_fallidos($identificador, $ip) >= PORTAL_MAX_INTENTOS) {
         return [
             'ok'    => false,
             'error' => 'Demasiados intentos fallidos. Espera 15 minutos o pide apoyo en Control escolar.',
@@ -68,24 +68,24 @@ function auth_intentar(string $identificador, string $clave): array
 
     $correo = str_contains($identificador, '@')
         ? strtolower($identificador)
-        : auth_correo_de_matricula($identificador);
+        : acceso_correo_de_matricula($identificador);
 
     if ($correo === null) {
-        auth_registrar_intento($identificador, $ip, false);
+        acceso_registrar_intento($identificador, $ip, false);
         return ['ok' => false, 'error' => 'Matrícula o correo y contraseña incorrectos.'];
     }
 
-    $resultado = sb_login($correo, $clave);
+    $resultado = supabase_iniciar_sesion($correo, $clave);
 
     if (!$resultado['ok']) {
-        auth_registrar_intento($identificador, $ip, false);
+        acceso_registrar_intento($identificador, $ip, false);
         return ['ok' => false, 'error' => traducir_error_auth((string) $resultado['error'])];
     }
 
-    $perfil = sb_perfil($resultado['access_token'], $resultado['user_id']);
+    $perfil = supabase_perfil($resultado['access_token'], $resultado['user_id']);
 
     if ($perfil === null || !$perfil['activo']) {
-        auth_registrar_intento($identificador, $ip, false);
+        acceso_registrar_intento($identificador, $ip, false);
         return [
             'ok'    => false,
             'error' => 'La cuenta entró, pero no tiene un perfil activo. Pide apoyo en Control escolar.',
@@ -109,8 +109,8 @@ function auth_intentar(string $identificador, string $clave): array
     $_SESSION['actividad'] = time();
     csrf_token(); // token nuevo para la sesión nueva
 
-    auth_registrar_intento($identificador, $ip, true);
-    auth_limpiar_intentos();
+    acceso_registrar_intento($identificador, $ip, true);
+    acceso_limpiar_intentos();
 
     return ['ok' => true, 'error' => null];
 }
@@ -120,14 +120,14 @@ function auth_intentar(string $identificador, string $clave): array
  * El correo ya está en la cuenta (auth.users): la función
  * correo_acceso_de_matricula() lo busca. Solo la puede llamar el servidor.
  */
-function auth_correo_de_matricula(string $matricula): ?string
+function acceso_correo_de_matricula(string $matricula): ?string
 {
     if (config('supabase_service_key') === '') {
         error_log('portal: acceso por matrícula desactivado: falta SUPABASE_SERVICE_KEY.');
         return null;
     }
 
-    $respuesta = sb_rest('POST', 'rpc/correo_acceso_de_matricula', [],
+    $respuesta = supabase_consulta('POST', 'rpc/correo_acceso_de_matricula', [],
         ['p_matricula' => normalizar_matricula($matricula)], null, true);
 
     if ($respuesta['status'] !== 200) {
@@ -140,7 +140,7 @@ function auth_correo_de_matricula(string $matricula): ?string
 }
 
 /** Token válido del usuario; lo renueva si está por vencer. */
-function auth_token(): ?string
+function acceso_token(): ?string
 {
     if (empty($_SESSION['auth']['access_token'])) {
         return null;
@@ -152,15 +152,15 @@ function auth_token(): ?string
         return (string) $_SESSION['auth']['access_token'];
     }
 
-    $refresh = (string) ($_SESSION['auth']['refresh_token'] ?? '');
-    if ($refresh === '') {
-        auth_olvidar();
+    $token_renovacion = (string) ($_SESSION['auth']['refresh_token'] ?? '');
+    if ($token_renovacion === '') {
+        acceso_olvidar();
         return null;
     }
 
-    $nuevo = sb_refrescar($refresh);
+    $nuevo = supabase_renovar_token($token_renovacion);
     if (!$nuevo['ok']) {
-        auth_olvidar();
+        acceso_olvidar();
         return null;
     }
 
@@ -176,7 +176,7 @@ function auth_token(): ?string
  * Comprueba inactividad y refresca el perfil cada minuto para detectar
  * cuentas desactivadas o cambios de rol.
  */
-function auth_usuario(): ?array
+function acceso_usuario(): ?array
 {
     if (empty($_SESSION['auth']['user_id'])) {
         return null;
@@ -184,13 +184,13 @@ function auth_usuario(): ?array
 
     $inactividad = time() - (int) ($_SESSION['actividad'] ?? 0);
     if ($inactividad > (int) config('session_idle_minutes', 45) * 60) {
-        auth_olvidar();
+        acceso_olvidar();
         return null;
     }
 
     $_SESSION['actividad'] = time();
 
-    $token = auth_token();
+    $token = acceso_token();
     if ($token === null) {
         return null;
     }
@@ -199,10 +199,10 @@ function auth_usuario(): ?array
         || (time() - (int) ($_SESSION['perfil_en'] ?? 0)) > 60;
 
     if ($necesita_perfil) {
-        $perfil = sb_perfil($token, (string) $_SESSION['auth']['user_id']);
+        $perfil = supabase_perfil($token, (string) $_SESSION['auth']['user_id']);
 
         if ($perfil === null || !$perfil['activo']) {
-            auth_olvidar();
+            acceso_olvidar();
             return null;
         }
 
@@ -213,20 +213,20 @@ function auth_usuario(): ?array
     $perfil = $_SESSION['perfil'];
 
     return [
-        'id'         => (string) $_SESSION['auth']['user_id'],
-        'email'      => (string) ($_SESSION['auth']['email'] ?? ''),
-        'rol'        => (string) ($perfil['rol'] ?? ''),
-        'persona_id' => (string) ($perfil['persona_id'] ?? ''),
-        'nombre'     => (string) ($perfil['nombre'] ?? ''),
-        'apellidos'  => (string) ($perfil['apellidos'] ?? ''),
+        'id_perfil'     => (string) $_SESSION['auth']['user_id'],
+        'email'         => (string) ($_SESSION['auth']['email'] ?? ''),
+        'rol'           => (string) ($perfil['rol'] ?? ''),
+        'id_persona'    => (string) ($perfil['id_persona'] ?? ''),
+        'nombre'        => (string) ($perfil['nombre'] ?? ''),
+        'apellidos'     => (string) ($perfil['apellidos'] ?? ''),
         'cambiar_clave' => (bool) ($perfil['cambiar_clave'] ?? false),
     ];
 }
 
 /** Exige sesión; si no hay, manda al acceso. */
-function auth_requerido(): array
+function acceso_requerido(): array
 {
-    $usuario = auth_usuario();
+    $usuario = acceso_usuario();
     if ($usuario === null) {
         redirigir('index.php');
     }
@@ -238,13 +238,13 @@ function auth_requerido(): array
  * Se usa cuando el token o el perfil dejan de ser válidos: así la pantalla
  * de acceso puede generar un CSRF nuevo sin quedar en un estado roto.
  */
-function auth_olvidar(): void
+function acceso_olvidar(): void
 {
     unset($_SESSION['auth'], $_SESSION['perfil'], $_SESSION['perfil_en'], $_SESSION['actividad']);
 }
 
 /** Cierra la sesión y borra la cookie. */
-function auth_cerrar(): void
+function acceso_cerrar(): void
 {
     $_SESSION = [];
 
@@ -266,7 +266,7 @@ function auth_cerrar(): void
 }
 
 /** Cuenta los fallos recientes de esa matrícula/correo o IP. */
-function auth_intentos_fallidos(string $identificador, string $ip): int
+function acceso_intentos_fallidos(string $identificador, string $ip): int
 {
     if (config('supabase_service_key') === '') {
         return 0;
@@ -285,12 +285,12 @@ function auth_intentos_fallidos(string $identificador, string $ip): int
 
     $desde = gmdate('Y-m-d\TH:i:s\Z', time() - PORTAL_VENTANA_INTENTOS);
 
-    $respuesta = sb_rest('GET', 'intentos_login', [
-        'select'     => 'id',
-        'exito'      => 'eq.false',
-        'creado_en'  => 'gte.' . $desde,
-        'or'         => '(identificador.eq.' . $identificador . ',ip.eq.' . $ip . ')',
-        'limit'      => PORTAL_MAX_INTENTOS + 5,
+    $respuesta = supabase_consulta('GET', 'intentos_inicio_sesion', [
+        'select'      => 'id_intento',
+        'fue_exitoso' => 'eq.false',
+        'creado_en'   => 'gte.' . $desde,
+        'or'          => '(identificador.eq.' . $identificador . ',ip.eq.' . $ip . ')',
+        'limit'       => PORTAL_MAX_INTENTOS + 5,
     ], null, null, true);
 
     if ($respuesta['status'] !== 200 || !is_array($respuesta['data'])) {
@@ -301,16 +301,16 @@ function auth_intentos_fallidos(string $identificador, string $ip): int
 }
 
 /** Guarda un intento para auditoría y límite de intentos. */
-function auth_registrar_intento(string $identificador, string $ip, bool $exito): void
+function acceso_registrar_intento(string $identificador, string $ip, bool $exito): void
 {
     if (config('supabase_service_key') === '') {
         return;
     }
 
-    $respuesta = sb_rest('POST', 'intentos_login', [], [
+    $respuesta = supabase_consulta('POST', 'intentos_inicio_sesion', [], [
         'identificador' => substr($identificador, 0, 120),
         'ip'            => $ip,
-        'exito'         => $exito,
+        'fue_exitoso'   => $exito,
     ], null, true);
 
     if ($respuesta['status'] >= 400) {
@@ -322,7 +322,7 @@ function auth_registrar_intento(string $identificador, string $ip, bool $exito):
  * Borra intentos de más de 30 días. Se ejecuta de vez en cuando (1 % de los
  * accesos) para no convertir cada inicio de sesión en un DELETE.
  */
-function auth_limpiar_intentos(): void
+function acceso_limpiar_intentos(): void
 {
     if (config('supabase_service_key') === '' || random_int(1, 100) !== 1) {
         return;
@@ -330,9 +330,9 @@ function auth_limpiar_intentos(): void
 
     $limite = gmdate('Y-m-d\TH:i:s\Z', time() - (30 * 86400));
 
-    sb_rest(
+    supabase_consulta(
         'DELETE',
-        'intentos_login',
+        'intentos_inicio_sesion',
         ['creado_en' => 'lt.' . $limite],
         null,
         null,

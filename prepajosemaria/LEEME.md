@@ -22,20 +22,20 @@ prepajosemaria/
 │   └── .env.example            Plantilla de configuración
 │
 ├── base-de-datos/              Código de la base de datos (Supabase)
-│   ├── 01_esquema.sql          Crea TODA la base desde cero
-│   ├── 02_catalogos.sql        Datos base de la escuela (materias, ciclo…)
-│   ├── 03_datos_ejemplo.sql    Opcional: datos ficticios para probar
+│   ├── 01_tablas.sql           Tablas y relaciones (borra y crea desde cero)
+│   ├── 02_seguridad_y_funciones.sql  Funciones, triggers, vistas y seguridad (RLS)
+│   ├── 03_catalogos.sql        Datos base de la escuela (materias, ciclo…)
+│   ├── 04_datos_ejemplo.sql    Opcional: datos ficticios para probar
 │   ├── borrar_datos_ejemplo.sql
 │   ├── verificar.sql           Comprueba que la base esté completa
 │   ├── consultas.sql           Consultas de ejemplo
 │   ├── plantillas/             Excel de ejemplo para «Importar alumnos»
-│   ├── sql-server/             La misma base en SQL Server (para clase)
-│   └── opcional/               Migración para conservar datos de una base anterior
+│   └── sql-server/             La misma base en SQL Server (para clase)
 │
 └── docs/                       Documentación
     ├── instalacion.md          Supabase + base de datos + portal, paso a paso
     ├── base-de-datos.md        Modelo, normalización, tablas y seguridad
-    ├── diagramas/              Diagramas entidad-relación por módulo
+    ├── diagramas/              Diagramas entidad-relación (por módulo y completo)
     ├── portal.md               Cómo está hecho el portal y cómo configurarlo
     ├── sitio.md                Cómo editar el sitio (colores, textos, carruseles…)
     ├── git.md                  Cómo trabajar con Git
@@ -45,8 +45,8 @@ prepajosemaria/
 ## Empezar
 
 1. **Base de datos:** sigue [`docs/instalacion.md`](docs/instalacion.md). En resumen,
-   en Supabase → SQL Editor ejecutas `base-de-datos/01_esquema.sql` y luego
-   `base-de-datos/02_catalogos.sql`.
+   en Supabase → SQL Editor ejecutas, en orden, `base-de-datos/01_tablas.sql`,
+   `02_seguridad_y_funciones.sql` y `03_catalogos.sql`.
 2. **Portal:** copia `portal/.env.example` a `portal/.env` y llena las llaves de
    Supabase. Para probar en tu computadora usa XAMPP (ver
    [`docs/portal.md`](docs/portal.md)).

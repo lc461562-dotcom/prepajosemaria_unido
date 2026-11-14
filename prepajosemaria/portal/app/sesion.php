@@ -48,7 +48,7 @@ function csrf_token(): string
 /** Campo oculto listo para un formulario. */
 function csrf_campo(): string
 {
-    return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
+    return '<input type="hidden" name="csrf" value="' . escapar(csrf_token()) . '">';
 }
 
 /** Valida el token enviado por POST. */

@@ -1,7 +1,7 @@
 -- ============================================================================
---  02 · CATÁLOGOS Y DATOS BASE DE LA PREPARATORIA
+--  03 · CATÁLOGOS Y DATOS BASE DE LA PREPARATORIA
 --
---  Ejecutar DESPUÉS de 01_esquema.sql. Se puede volver a ejecutar sin
+--  Ejecutar DESPUÉS de 01_tablas.sql y 02_seguridad_y_funciones.sql. Se puede volver a ejecutar sin
 --  duplicar nada.
 --
 --  Contenido:
@@ -73,8 +73,8 @@ on conflict (clave) do nothing;
 -- ----------------------------------------------------------------------------
 -- 3. Materias
 -- ----------------------------------------------------------------------------
-insert into public.materias (plan_id, semestre, nombre, clave)
-select p.id, v.semestre, v.nombre, v.clave
+insert into public.materias (id_plan_estudio, semestre, nombre, clave)
+select p.id_plan_estudio, v.semestre, v.nombre, v.clave
 from public.planes_estudio p
 cross join (values
   -- 1.er semestre (claves oficiales)
@@ -140,7 +140,7 @@ cross join (values
   (6, 'Emprendimiento VI', null)
 ) as v(semestre, nombre, clave)
 where p.clave = 'BUAP-INC'
-on conflict (plan_id, semestre, nombre) do nothing;
+on conflict (id_plan_estudio, semestre, nombre) do nothing;
 
 -- ----------------------------------------------------------------------------
 -- 4. Ciclo escolar
@@ -153,8 +153,8 @@ on conflict (nombre) do nothing;
 -- ----------------------------------------------------------------------------
 -- 5. Periodos de evaluación
 -- ----------------------------------------------------------------------------
-insert into public.periodos_evaluacion (ciclo_id, nombre, tipo, orden)
-select c.id, v.nombre, v.tipo::public.tipo_evaluacion, v.orden
+insert into public.periodos_evaluacion (id_ciclo_escolar, nombre, tipo, orden)
+select c.id_ciclo_escolar, v.nombre, v.tipo::public.tipo_evaluacion, v.orden
 from public.ciclos_escolares c
 cross join (values
   ('1er parcial', 'parcial', 1),
@@ -163,4 +163,4 @@ cross join (values
   ('Ordinario',   'ordinario', 4)
 ) as v(nombre, tipo, orden)
 where c.nombre = '2026-2027'
-on conflict (ciclo_id, nombre) do nothing;
+on conflict (id_ciclo_escolar, nombre) do nothing;

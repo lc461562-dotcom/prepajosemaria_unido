@@ -2,16 +2,19 @@
 --  Preparatoria José María Morelos y Pavón · Control escolar
 --  ESQUEMA EN SQL SERVER (versión para clase / examen)
 --
---  Es la MISMA base que crea 01_esquema.sql para Supabase, traducida a
+--  Es la MISMA base que crea 01_tablas.sql para Supabase, traducida a
 --  SQL Server: tablas, llaves primarias, llaves foráneas, reglas (check),
 --  valores únicos e índices. Generado a partir de la base real.
 --
 --  Lo que NO trae, porque es propio de Supabase/PostgreSQL:
 --    · seguridad por filas (RLS), funciones, triggers y vistas
 --    · tipos enum: aquí son varchar con un check de los valores permitidos
---    · perfiles.id no apunta a auth.users (esa tabla es de Supabase)
+--    · perfiles.id_perfil no apunta a auth.users (esa tabla es de Supabase)
 --    · las llaves foráneas no borran en cascada: SQL Server marca error si
 --      hay dos caminos de cascada hacia la misma tabla
+--
+--  Nombres: llave primaria id_<tabla en singular>; cada llave foránea se
+--  llama igual que la llave a la que apunta (id_grupo → grupos.id_grupo).
 --
 --  Uso: ábrelo en SQL Server Management Studio y ejecútalo completo (F5).
 --  Orden: 1) tablas  2) llaves foráneas  3) índices
@@ -31,325 +34,325 @@ go
 -- ############################################################################
 
 create table generos (
-    id     smallint not null identity(1,1),
-    nombre varchar(120) not null,
-    constraint pk_generos primary key (id),
+    id_genero smallint not null identity(1,1),
+    nombre    varchar(120) not null,
+    constraint pk_generos primary key (id_genero),
     constraint generos_nombre_key unique (nombre)
 );
 
 create table tipos_telefono (
-    id     smallint not null identity(1,1),
-    nombre varchar(120) not null,
-    constraint pk_tipos_telefono primary key (id),
+    id_tipo_telefono smallint not null identity(1,1),
+    nombre           varchar(120) not null,
+    constraint pk_tipos_telefono primary key (id_tipo_telefono),
     constraint tipos_telefono_nombre_key unique (nombre)
 );
 
 create table parentescos (
-    id     smallint not null identity(1,1),
-    nombre varchar(120) not null,
-    constraint pk_parentescos primary key (id),
+    id_parentesco smallint not null identity(1,1),
+    nombre        varchar(120) not null,
+    constraint pk_parentescos primary key (id_parentesco),
     constraint parentescos_nombre_key unique (nombre)
 );
 
 create table areas (
-    id     smallint not null identity(1,1),
-    nombre varchar(120) not null,
-    constraint pk_areas primary key (id),
+    id_area smallint not null identity(1,1),
+    nombre  varchar(120) not null,
+    constraint pk_areas primary key (id_area),
     constraint areas_nombre_key unique (nombre)
 );
 
 create table ocupaciones (
-    id     smallint not null identity(1,1),
-    nombre varchar(120) not null,
-    constraint pk_ocupaciones primary key (id)
+    id_ocupacion smallint not null identity(1,1),
+    nombre       varchar(120) not null,
+    constraint pk_ocupaciones primary key (id_ocupacion)
 );
 
 create table aulas (
-    id     smallint not null identity(1,1),
-    nombre varchar(120) not null,
-    constraint pk_aulas primary key (id)
+    id_aula smallint not null identity(1,1),
+    nombre  varchar(120) not null,
+    constraint pk_aulas primary key (id_aula)
 );
 
 create table canales_contacto (
-    id     smallint not null identity(1,1),
-    nombre varchar(120) not null,
-    constraint pk_canales_contacto primary key (id)
+    id_canal_contacto smallint not null identity(1,1),
+    nombre            varchar(120) not null,
+    constraint pk_canales_contacto primary key (id_canal_contacto)
 );
 
 create table estados (
-    id     smallint not null identity(1,1),
-    nombre varchar(120) not null,
-    constraint pk_estados primary key (id)
+    id_estado smallint not null identity(1,1),
+    nombre    varchar(120) not null,
+    constraint pk_estados primary key (id_estado)
 );
 
 create table municipios (
-    id        int not null identity(1,1),
-    estado_id smallint not null,
-    nombre    varchar(120) not null,
-    constraint pk_municipios primary key (id)
+    id_municipio int not null identity(1,1),
+    id_estado    smallint not null,
+    nombre       varchar(120) not null,
+    constraint pk_municipios primary key (id_municipio)
 );
 
 create table colonias (
-    id            int not null identity(1,1),
-    municipio_id  int not null,
+    id_colonia    int not null identity(1,1),
+    id_municipio  int not null,
     nombre        varchar(120) not null,
     codigo_postal char(5),
-    constraint pk_colonias primary key (id),
+    constraint pk_colonias primary key (id_colonia),
     constraint colonias_codigo_postal_check check (codigo_postal like '[0-9][0-9][0-9][0-9][0-9]')
 );
 
 create table escuelas_secundaria (
-    id           smallint not null identity(1,1),
-    nombre       varchar(120) not null,
-    municipio_id int,
-    constraint pk_escuelas_secundaria primary key (id),
+    id_escuela_secundaria smallint not null identity(1,1),
+    nombre                varchar(120) not null,
+    id_municipio          int,
+    constraint pk_escuelas_secundaria primary key (id_escuela_secundaria),
     constraint escuelas_secundaria_nombre_key unique (nombre)
 );
 
 create table direcciones (
-    id              uniqueidentifier not null default newsequentialid(),
+    id_direccion    uniqueidentifier not null default newsequentialid(),
     calle           varchar(120) not null,
     numero_exterior varchar(10),
     numero_interior varchar(10),
-    colonia_id      int,
+    id_colonia      int,
     referencias     varchar(255),
     creado_en       datetimeoffset(0) not null default sysdatetimeoffset(),
     actualizado_en  datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_direcciones primary key (id)
+    constraint pk_direcciones primary key (id_direccion)
 );
 
 create table personas (
-    id               uniqueidentifier not null default newsequentialid(),
+    id_persona       uniqueidentifier not null default newsequentialid(),
     nombre           varchar(120) not null,
     apellido_paterno varchar(60) not null,
     apellido_materno varchar(60),
     curp             varchar(18),
     fecha_nacimiento date,
-    genero_id        smallint,
+    id_genero        smallint,
     correo           varchar(120),
-    direccion_id     uniqueidentifier,
+    id_direccion     uniqueidentifier,
     creado_en        datetimeoffset(0) not null default sysdatetimeoffset(),
     actualizado_en   datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_personas primary key (id)
+    constraint pk_personas primary key (id_persona)
 );
 
 create table telefonos (
-    id               uniqueidentifier not null default newsequentialid(),
-    persona_id       uniqueidentifier not null,
-    tipo_telefono_id smallint not null,
+    id_telefono      uniqueidentifier not null default newsequentialid(),
+    id_persona       uniqueidentifier not null,
+    id_tipo_telefono smallint not null,
     numero           varchar(15) not null,
     es_principal     bit not null default 0,
     creado_en        datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_telefonos primary key (id),
-    constraint ux_telefonos_persona_numero unique (persona_id, numero),
+    constraint pk_telefonos primary key (id_telefono),
+    constraint ux_telefonos_persona_numero unique (id_persona, numero),
     constraint ck_telefono_numero check (numero not like '%[^0-9]%' and len(numero) between 7 and 15)
 );
 
 create table perfiles (
-    id                    uniqueidentifier not null,
-    persona_id            uniqueidentifier not null,
-    rol                   varchar(15) not null default 'alumno',
-    activo                bit not null default 1,
-    debe_cambiar_password bit not null default 0,
-    ultimo_acceso         datetimeoffset(0),
-    creado_en             datetimeoffset(0) not null default sysdatetimeoffset(),
-    actualizado_en        datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_perfiles primary key (id),
-    constraint perfiles_persona_id_key unique (persona_id),
+    id_perfil               uniqueidentifier not null,
+    id_persona              uniqueidentifier not null,
+    rol                     varchar(15) not null default 'alumno',
+    activo                  bit not null default 1,
+    debe_cambiar_contrasena bit not null default 0,
+    ultimo_acceso_en        datetimeoffset(0),
+    creado_en               datetimeoffset(0) not null default sysdatetimeoffset(),
+    actualizado_en          datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_perfiles primary key (id_perfil),
+    constraint perfiles_id_persona_key unique (id_persona),
     constraint ck_perfiles_rol check (rol in ('admin', 'control_escolar', 'docente', 'alumno', 'tutor'))
 );
 
 create table alumnos (
-    persona_id            uniqueidentifier not null,
+    id_alumno             uniqueidentifier not null,
     matricula             varchar(20) not null,
-    escuela_secundaria_id smallint,
-    foto_path             varchar(255),
+    id_escuela_secundaria smallint,
+    foto_ruta             varchar(255),
     fecha_ingreso         date,
     estado                varchar(15) not null default 'activo',
     creado_en             datetimeoffset(0) not null default sysdatetimeoffset(),
     actualizado_en        datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_alumnos primary key (persona_id),
+    constraint pk_alumnos primary key (id_alumno),
     constraint alumnos_matricula_key unique (matricula),
     constraint ck_alumnos_estado check (estado in ('activo', 'egresado', 'baja_temporal', 'baja_definitiva'))
 );
 
 create table docentes (
-    persona_id     uniqueidentifier not null,
-    cedula         varchar(20),
-    area_id        smallint,
-    activo         bit not null default 1,
-    creado_en      datetimeoffset(0) not null default sysdatetimeoffset(),
-    actualizado_en datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_docentes primary key (persona_id)
+    id_docente         uniqueidentifier not null,
+    cedula_profesional varchar(20),
+    id_area            smallint,
+    activo             bit not null default 1,
+    creado_en          datetimeoffset(0) not null default sysdatetimeoffset(),
+    actualizado_en     datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_docentes primary key (id_docente)
 );
 
 create table tutores (
-    persona_id     uniqueidentifier not null,
-    ocupacion_id   smallint,
+    id_tutor       uniqueidentifier not null,
+    id_ocupacion   smallint,
     creado_en      datetimeoffset(0) not null default sysdatetimeoffset(),
     actualizado_en datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_tutores primary key (persona_id)
+    constraint pk_tutores primary key (id_tutor)
 );
 
 create table alumno_tutor (
-    alumno_id                uniqueidentifier not null,
-    tutor_id                 uniqueidentifier not null,
-    parentesco_id            smallint,
+    id_alumno                uniqueidentifier not null,
+    id_tutor                 uniqueidentifier not null,
+    id_parentesco            smallint,
     contacto_principal       bit not null default 0,
     puede_ver_calificaciones bit not null default 1,
     creado_en                datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_alumno_tutor primary key (alumno_id, tutor_id)
+    constraint pk_alumno_tutor primary key (id_alumno, id_tutor)
 );
 
 create table ciclos_escolares (
-    id             uniqueidentifier not null default newsequentialid(),
-    nombre         varchar(120) not null,
-    fecha_inicio   date not null,
-    fecha_fin      date not null,
-    activo         bit not null default 0,
-    creado_en      datetimeoffset(0) not null default sysdatetimeoffset(),
-    actualizado_en datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_ciclos_escolares primary key (id),
+    id_ciclo_escolar uniqueidentifier not null default newsequentialid(),
+    nombre           varchar(120) not null,
+    fecha_inicio     date not null,
+    fecha_fin        date not null,
+    activo           bit not null default 0,
+    creado_en        datetimeoffset(0) not null default sysdatetimeoffset(),
+    actualizado_en   datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_ciclos_escolares primary key (id_ciclo_escolar),
     constraint ciclos_escolares_nombre_key unique (nombre),
     constraint ck_ciclo_fechas check ((fecha_fin > fecha_inicio))
 );
 
 create table planes_estudio (
-    id             uniqueidentifier not null default newsequentialid(),
-    nombre         varchar(120) not null,
-    clave          varchar(20),
-    anio           smallint,
-    vigente        bit not null default 1,
-    creado_en      datetimeoffset(0) not null default sysdatetimeoffset(),
-    actualizado_en datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_planes_estudio primary key (id)
+    id_plan_estudio uniqueidentifier not null default newsequentialid(),
+    nombre          varchar(120) not null,
+    clave           varchar(20),
+    anio            smallint,
+    vigente         bit not null default 1,
+    creado_en       datetimeoffset(0) not null default sysdatetimeoffset(),
+    actualizado_en  datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_planes_estudio primary key (id_plan_estudio)
 );
 
 create table materias (
-    id             uniqueidentifier not null default newsequentialid(),
-    plan_id        uniqueidentifier not null,
-    area_id        smallint,
-    clave          varchar(20),
-    nombre         varchar(120) not null,
-    semestre       smallint not null,
-    horas_semana   smallint,
-    creditos       smallint,
-    tipo           varchar(11) not null default 'obligatoria',
-    activa         bit not null default 1,
-    creado_en      datetimeoffset(0) not null default sysdatetimeoffset(),
-    actualizado_en datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_materias primary key (id),
-    constraint materias_plan_id_semestre_nombre_key unique (plan_id, semestre, nombre),
-    constraint materias_semestre_check check (((semestre >= 1) and (semestre <= 6))),
+    id_materia      uniqueidentifier not null default newsequentialid(),
+    id_plan_estudio uniqueidentifier not null,
+    id_area         smallint,
+    clave           varchar(20),
+    nombre          varchar(120) not null,
+    semestre        smallint not null,
+    horas_semana    smallint,
+    creditos        smallint,
+    tipo            varchar(11) not null default 'obligatoria',
+    activa          bit not null default 1,
+    creado_en       datetimeoffset(0) not null default sysdatetimeoffset(),
+    actualizado_en  datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_materias primary key (id_materia),
+    constraint materias_id_plan_estudio_semestre_nombre_key unique (id_plan_estudio, semestre, nombre),
     constraint materias_horas_semana_check check ((horas_semana > 0)),
+    constraint materias_semestre_check check (((semestre >= 1) and (semestre <= 6))),
     constraint ck_materias_tipo check (tipo in ('obligatoria', 'optativa'))
 );
 
 create table grupos (
-    id             uniqueidentifier not null default newsequentialid(),
-    ciclo_id       uniqueidentifier not null,
-    semestre       smallint not null,
-    nombre         varchar(120) not null,
-    turno          varchar(10) not null default 'matutino',
-    aula_id        smallint,
-    capacidad      smallint,
-    tutor_id       uniqueidentifier,
-    activo         bit not null default 1,
-    creado_en      datetimeoffset(0) not null default sysdatetimeoffset(),
-    actualizado_en datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_grupos primary key (id),
-    constraint grupos_ciclo_id_semestre_nombre_turno_key unique (ciclo_id, semestre, nombre, turno),
-    constraint grupos_semestre_check check (((semestre >= 1) and (semestre <= 6))),
+    id_grupo          uniqueidentifier not null default newsequentialid(),
+    id_ciclo_escolar  uniqueidentifier not null,
+    semestre          smallint not null,
+    nombre            varchar(120) not null,
+    turno             varchar(10) not null default 'matutino',
+    id_aula           smallint,
+    capacidad         smallint,
+    id_docente_asesor uniqueidentifier,
+    activo            bit not null default 1,
+    creado_en         datetimeoffset(0) not null default sysdatetimeoffset(),
+    actualizado_en    datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_grupos primary key (id_grupo),
+    constraint grupos_id_ciclo_escolar_semestre_nombre_turno_key unique (id_ciclo_escolar, semestre, nombre, turno),
     constraint grupos_capacidad_check check ((capacidad > 0)),
+    constraint grupos_semestre_check check (((semestre >= 1) and (semestre <= 6))),
     constraint ck_grupos_turno check (turno in ('matutino', 'vespertino'))
 );
 
 create table alumno_grupo (
-    id         uniqueidentifier not null default newsequentialid(),
-    alumno_id  uniqueidentifier not null,
-    grupo_id   uniqueidentifier not null,
-    fecha_alta date not null default cast(getdate() as date),
-    activo     bit not null default 1,
-    creado_en  datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_alumno_grupo primary key (id)
+    id_alumno_grupo uniqueidentifier not null default newsequentialid(),
+    id_alumno       uniqueidentifier not null,
+    id_grupo        uniqueidentifier not null,
+    fecha_alta      date not null default cast(getdate() as date),
+    activo          bit not null default 1,
+    creado_en       datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_alumno_grupo primary key (id_alumno_grupo)
 );
 
 create table asignaciones (
-    id         uniqueidentifier not null default newsequentialid(),
-    grupo_id   uniqueidentifier not null,
-    materia_id uniqueidentifier not null,
-    docente_id uniqueidentifier,
-    creado_en  datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_asignaciones primary key (id),
-    constraint asignaciones_grupo_id_materia_id_key unique (grupo_id, materia_id)
+    id_asignacion uniqueidentifier not null default newsequentialid(),
+    id_grupo      uniqueidentifier not null,
+    id_materia    uniqueidentifier not null,
+    id_docente    uniqueidentifier,
+    creado_en     datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_asignaciones primary key (id_asignacion),
+    constraint asignaciones_id_grupo_id_materia_key unique (id_grupo, id_materia)
 );
 
 create table horarios (
-    id            uniqueidentifier not null default newsequentialid(),
-    asignacion_id uniqueidentifier not null,
-    dia           smallint not null,
+    id_horario    uniqueidentifier not null default newsequentialid(),
+    id_asignacion uniqueidentifier not null,
+    dia_semana    smallint not null,
     hora_inicio   time(0) not null,
     hora_fin      time(0) not null,
-    aula_id       smallint,
-    constraint pk_horarios primary key (id),
-    constraint horarios_dia_check check (((dia >= 1) and (dia <= 5))),
-    constraint ck_horario_horas check ((hora_fin > hora_inicio))
+    id_aula       smallint,
+    constraint pk_horarios primary key (id_horario),
+    constraint ck_horario_horas check ((hora_fin > hora_inicio)),
+    constraint horarios_dia_semana_check check (((dia_semana >= 1) and (dia_semana <= 5)))
 );
 
 create table periodos_evaluacion (
-    id           uniqueidentifier not null default newsequentialid(),
-    ciclo_id     uniqueidentifier not null,
-    nombre       varchar(120) not null,
-    tipo         varchar(14) not null default 'parcial',
-    orden        smallint not null default 1,
-    fecha_inicio date,
-    fecha_fin    date,
-    constraint pk_periodos_evaluacion primary key (id),
-    constraint periodos_evaluacion_ciclo_id_nombre_key unique (ciclo_id, nombre),
+    id_periodo_evaluacion uniqueidentifier not null default newsequentialid(),
+    id_ciclo_escolar      uniqueidentifier not null,
+    nombre                varchar(120) not null,
+    tipo                  varchar(14) not null default 'parcial',
+    orden                 smallint not null default 1,
+    fecha_inicio          date,
+    fecha_fin             date,
+    constraint pk_periodos_evaluacion primary key (id_periodo_evaluacion),
+    constraint periodos_evaluacion_id_ciclo_escolar_nombre_key unique (id_ciclo_escolar, nombre),
     constraint ck_periodos_evaluacion_tipo check (tipo in ('diagnostica', 'parcial', 'ordinario', 'extraordinario'))
 );
 
 create table calificaciones (
-    id             uniqueidentifier not null default newsequentialid(),
-    alumno_id      uniqueidentifier not null,
-    asignacion_id  uniqueidentifier not null,
-    periodo_id     uniqueidentifier not null,
-    valor          decimal(4,2) not null,
-    comentario     varchar(255),
-    registrado_por uniqueidentifier,
-    creado_en      datetimeoffset(0) not null default sysdatetimeoffset(),
-    actualizado_en datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_calificaciones primary key (id),
-    constraint calificaciones_alumno_id_asignacion_id_periodo_id_key unique (alumno_id, asignacion_id, periodo_id),
-    constraint calificaciones_valor_check check (((valor >= (0)) and (valor <= (10))))
+    id_calificacion       uniqueidentifier not null default newsequentialid(),
+    id_alumno             uniqueidentifier not null,
+    id_asignacion         uniqueidentifier not null,
+    id_periodo_evaluacion uniqueidentifier not null,
+    calificacion          decimal(4,2) not null,
+    comentario            varchar(255),
+    id_registrado_por     uniqueidentifier,
+    creado_en             datetimeoffset(0) not null default sysdatetimeoffset(),
+    actualizado_en        datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_calificaciones primary key (id_calificacion),
+    constraint calificaciones_id_alumno_id_asignacion_id_periodo_evaluacio_key unique (id_alumno, id_asignacion, id_periodo_evaluacion),
+    constraint calificaciones_calificacion_check check (((calificacion >= (0)) and (calificacion <= (10))))
 );
 
 create table asistencias (
-    id             uniqueidentifier not null default newsequentialid(),
-    alumno_id      uniqueidentifier not null,
-    asignacion_id  uniqueidentifier not null,
-    fecha          date not null,
-    estado         varchar(11) not null default 'presente',
-    observacion    varchar(255),
-    registrado_por uniqueidentifier,
-    creado_en      datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_asistencias primary key (id),
-    constraint asistencias_alumno_id_asignacion_id_fecha_key unique (alumno_id, asignacion_id, fecha),
+    id_asistencia     uniqueidentifier not null default newsequentialid(),
+    id_alumno         uniqueidentifier not null,
+    id_asignacion     uniqueidentifier not null,
+    fecha             date not null,
+    estado            varchar(11) not null default 'presente',
+    observaciones     varchar(max),
+    id_registrado_por uniqueidentifier,
+    creado_en         datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_asistencias primary key (id_asistencia),
+    constraint asistencias_id_alumno_id_asignacion_fecha_key unique (id_alumno, id_asignacion, fecha),
     constraint ck_asistencias_estado check (estado in ('presente', 'falta', 'retardo', 'justificada'))
 );
 
 create table aspirantes (
-    id                       uniqueidentifier not null default newsequentialid(),
+    id_aspirante             uniqueidentifier not null default newsequentialid(),
     folio                    varchar(20),
-    persona_id               uniqueidentifier not null,
-    tutor_id                 uniqueidentifier,
-    ciclo_id                 uniqueidentifier,
+    id_persona               uniqueidentifier not null,
+    id_tutor                 uniqueidentifier,
+    id_ciclo_escolar         uniqueidentifier,
     grado_interes            smallint,
     turno_interes            varchar(10),
-    escuela_secundaria_id    smallint,
-    origen                   varchar(10) not null default 'contacto',
-    estado                   varchar(10) not null default 'nuevo',
-    asignado_a               uniqueidentifier,
+    id_escuela_secundaria    smallint,
+    origen                   varchar(19) not null default 'formulario_contacto',
+    estado                   varchar(21) not null default 'nuevo',
+    id_asignado_a            uniqueidentifier,
     como_se_entero           varchar(120),
     mensaje                  varchar(max),
     notas                    varchar(max),
@@ -359,49 +362,47 @@ create table aspirantes (
     ip                       varchar(45),
     user_agent               varchar(255),
     convertido_en            datetimeoffset(0),
-    ultimo_contacto_en       date,
-    proximo_contacto_en      date,
     creado_en                datetimeoffset(0) not null default sysdatetimeoffset(),
     actualizado_en           datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_aspirantes primary key (id),
-    constraint ck_aspirante_convertido check (((convertido_en is null) or (estado = 'inscrito'))),
+    constraint pk_aspirantes primary key (id_aspirante),
     constraint aspirantes_grado_interes_check check (((grado_interes >= 1) and (grado_interes <= 3))),
+    constraint ck_aspirante_convertido check (((convertido_en is null) or (estado = 'inscrito'))),
     constraint ck_aspirantes_turno_interes check (turno_interes in ('matutino', 'vespertino')),
-    constraint ck_aspirantes_origen check (origen in ('contacto', 'aspirantes', 'telefono', 'presencial', 'redes')),
-    constraint ck_aspirantes_estado check (estado in ('nuevo', 'contactado', 'documentos', 'inscrito', 'descartado'))
+    constraint ck_aspirantes_origen check (origen in ('formulario_contacto', 'pagina_aspirantes', 'telefono', 'presencial', 'redes')),
+    constraint ck_aspirantes_estado check (estado in ('nuevo', 'contactado', 'documentos_pendientes', 'inscrito', 'descartado'))
 );
 
-create table seguimiento_aspirante (
-    id               uniqueidentifier not null default newsequentialid(),
-    aspirante_id     uniqueidentifier not null,
-    canal_id         smallint not null,
-    fecha            datetimeoffset(0) not null default sysdatetimeoffset(),
-    nota             varchar(max) not null,
-    estado_anterior  varchar(10),
-    estado_nuevo     varchar(10),
-    proximo_contacto date,
-    registrado_por   uniqueidentifier,
-    creado_en        datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_seguimiento_aspirante primary key (id),
-    constraint ck_seguimiento_aspirante_estado_anterior check (estado_anterior in ('nuevo', 'contactado', 'documentos', 'inscrito', 'descartado')),
-    constraint ck_seguimiento_aspirante_estado_nuevo check (estado_nuevo in ('nuevo', 'contactado', 'documentos', 'inscrito', 'descartado'))
+create table seguimientos_aspirante (
+    id_seguimiento         uniqueidentifier not null default newsequentialid(),
+    id_aspirante           uniqueidentifier not null,
+    id_canal_contacto      smallint not null,
+    fecha                  datetimeoffset(0) not null default sysdatetimeoffset(),
+    notas                  varchar(max) not null,
+    estado_anterior        varchar(21),
+    estado_nuevo           varchar(21),
+    fecha_proximo_contacto date,
+    id_registrado_por      uniqueidentifier,
+    creado_en              datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_seguimientos_aspirante primary key (id_seguimiento),
+    constraint ck_seguimientos_aspirante_estado_anterior check (estado_anterior in ('nuevo', 'contactado', 'documentos_pendientes', 'inscrito', 'descartado')),
+    constraint ck_seguimientos_aspirante_estado_nuevo check (estado_nuevo in ('nuevo', 'contactado', 'documentos_pendientes', 'inscrito', 'descartado'))
 );
 
 create table documentos (
-    id              uniqueidentifier not null default newsequentialid(),
-    persona_id      uniqueidentifier not null,
+    id_documento    uniqueidentifier not null default newsequentialid(),
+    id_persona      uniqueidentifier not null,
     tipo            varchar(22) not null,
     estado          varchar(9) not null default 'pendiente',
-    archivo_path    varchar(255),
+    archivo_ruta    varchar(255),
     nombre_original varchar(255),
-    mime_type       varchar(100),
+    tipo_archivo    varchar(100),
     tamano_bytes    bigint,
-    observaciones   varchar(255),
-    validado_por    uniqueidentifier,
+    observaciones   varchar(max),
+    id_validado_por uniqueidentifier,
     validado_en     datetimeoffset(0),
     creado_en       datetimeoffset(0) not null default sysdatetimeoffset(),
     actualizado_en  datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_documentos primary key (id),
+    constraint pk_documentos primary key (id_documento),
     constraint ck_documento_tamano check (((tamano_bytes is null) or (tamano_bytes > 0))),
     constraint ck_documento_validado check (((estado <> 'validado') or (validado_en is not null))),
     constraint ck_documentos_tipo check (tipo in ('acta_nacimiento', 'curp', 'certificado_secundaria', 'fotografia', 'comprobante_domicilio', 'identificacion_tutor', 'otro')),
@@ -409,41 +410,41 @@ create table documentos (
 );
 
 create table movimientos_alumno (
-    id                uniqueidentifier not null default newsequentialid(),
-    alumno_id         uniqueidentifier not null,
-    ciclo_id          uniqueidentifier,
+    id_movimiento     uniqueidentifier not null default newsequentialid(),
+    id_alumno         uniqueidentifier not null,
+    id_ciclo_escolar  uniqueidentifier,
     tipo              varchar(15) not null,
     fecha             date not null default cast(getdate() as date),
     motivo            varchar(255),
-    grupo_anterior_id uniqueidentifier,
-    grupo_nuevo_id    uniqueidentifier,
-    registrado_por    uniqueidentifier,
+    id_grupo_anterior uniqueidentifier,
+    id_grupo_nuevo    uniqueidentifier,
+    id_registrado_por uniqueidentifier,
     creado_en         datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_movimientos_alumno primary key (id),
+    constraint pk_movimientos_alumno primary key (id_movimiento),
     constraint ck_movimientos_alumno_tipo check (tipo in ('alta', 'cambio_grupo', 'baja_temporal', 'baja_definitiva', 'egreso', 'reinscripcion'))
 );
 
 create table bitacora (
-    id           bigint not null identity(1,1),
-    actor_id     uniqueidentifier,
-    actor_correo varchar(120),
-    accion       varchar(40) not null,
-    tabla        varchar(60),
-    registro_id  varchar(60),
-    datos        varchar(max),
-    ip           varchar(45),
-    creado_en    datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_bitacora primary key (id),
+    id_bitacora          bigint not null identity(1,1),
+    id_perfil            uniqueidentifier,
+    correo_perfil        varchar(120),
+    accion               varchar(40) not null,
+    tabla_afectada       varchar(60),
+    id_registro_afectado varchar(60),
+    datos                varchar(max),
+    ip                   varchar(45),
+    creado_en            datetimeoffset(0) not null default sysdatetimeoffset(),
+    constraint pk_bitacora primary key (id_bitacora),
     constraint ck_bitacora_datos_json check (datos is null or isjson(datos) = 1)
 );
 
-create table intentos_login (
-    id            bigint not null identity(1,1),
+create table intentos_inicio_sesion (
+    id_intento    bigint not null identity(1,1),
     identificador varchar(120) not null,
     ip            varchar(45),
-    exito         bit not null default 0,
+    fue_exitoso   bit not null default 0,
     creado_en     datetimeoffset(0) not null default sysdatetimeoffset(),
-    constraint pk_intentos_login primary key (id)
+    constraint pk_intentos_inicio_sesion primary key (id_intento)
 );
 
 -- ############################################################################
@@ -451,106 +452,106 @@ create table intentos_login (
 -- ############################################################################
 
 -- municipios
-alter table municipios add constraint municipios_estado_id_fkey foreign key (estado_id) references estados(id);
+alter table municipios add constraint municipios_id_estado_fkey foreign key (id_estado) references estados(id_estado);
 
 -- colonias
-alter table colonias add constraint colonias_municipio_id_fkey foreign key (municipio_id) references municipios(id);
+alter table colonias add constraint colonias_id_municipio_fkey foreign key (id_municipio) references municipios(id_municipio);
 
 -- escuelas_secundaria
-alter table escuelas_secundaria add constraint escuelas_secundaria_municipio_id_fkey foreign key (municipio_id) references municipios(id);
+alter table escuelas_secundaria add constraint escuelas_secundaria_id_municipio_fkey foreign key (id_municipio) references municipios(id_municipio);
 
 -- direcciones
-alter table direcciones add constraint direcciones_colonia_id_fkey foreign key (colonia_id) references colonias(id);
+alter table direcciones add constraint direcciones_id_colonia_fkey foreign key (id_colonia) references colonias(id_colonia);
 
 -- personas
-alter table personas add constraint personas_genero_id_fkey foreign key (genero_id) references generos(id);
-alter table personas add constraint personas_direccion_id_fkey foreign key (direccion_id) references direcciones(id);
+alter table personas add constraint personas_id_direccion_fkey foreign key (id_direccion) references direcciones(id_direccion);
+alter table personas add constraint personas_id_genero_fkey foreign key (id_genero) references generos(id_genero);
 
 -- telefonos
-alter table telefonos add constraint telefonos_persona_id_fkey foreign key (persona_id) references personas(id);
-alter table telefonos add constraint telefonos_tipo_telefono_id_fkey foreign key (tipo_telefono_id) references tipos_telefono(id);
+alter table telefonos add constraint telefonos_id_persona_fkey foreign key (id_persona) references personas(id_persona);
+alter table telefonos add constraint telefonos_id_tipo_telefono_fkey foreign key (id_tipo_telefono) references tipos_telefono(id_tipo_telefono);
 
 -- perfiles
-alter table perfiles add constraint perfiles_persona_id_fkey foreign key (persona_id) references personas(id);
+alter table perfiles add constraint perfiles_id_persona_fkey foreign key (id_persona) references personas(id_persona);
 
 -- alumnos
-alter table alumnos add constraint alumnos_persona_id_fkey foreign key (persona_id) references personas(id);
-alter table alumnos add constraint alumnos_escuela_secundaria_id_fkey foreign key (escuela_secundaria_id) references escuelas_secundaria(id);
+alter table alumnos add constraint alumnos_id_alumno_fkey foreign key (id_alumno) references personas(id_persona);
+alter table alumnos add constraint alumnos_id_escuela_secundaria_fkey foreign key (id_escuela_secundaria) references escuelas_secundaria(id_escuela_secundaria);
 
 -- docentes
-alter table docentes add constraint docentes_persona_id_fkey foreign key (persona_id) references personas(id);
-alter table docentes add constraint docentes_area_id_fkey foreign key (area_id) references areas(id);
+alter table docentes add constraint docentes_id_area_fkey foreign key (id_area) references areas(id_area);
+alter table docentes add constraint docentes_id_docente_fkey foreign key (id_docente) references personas(id_persona);
 
 -- tutores
-alter table tutores add constraint tutores_persona_id_fkey foreign key (persona_id) references personas(id);
-alter table tutores add constraint tutores_ocupacion_id_fkey foreign key (ocupacion_id) references ocupaciones(id);
+alter table tutores add constraint tutores_id_ocupacion_fkey foreign key (id_ocupacion) references ocupaciones(id_ocupacion);
+alter table tutores add constraint tutores_id_tutor_fkey foreign key (id_tutor) references personas(id_persona);
 
 -- alumno_tutor
-alter table alumno_tutor add constraint alumno_tutor_alumno_id_fkey foreign key (alumno_id) references alumnos(persona_id);
-alter table alumno_tutor add constraint alumno_tutor_tutor_id_fkey foreign key (tutor_id) references tutores(persona_id);
-alter table alumno_tutor add constraint alumno_tutor_parentesco_id_fkey foreign key (parentesco_id) references parentescos(id);
+alter table alumno_tutor add constraint alumno_tutor_id_alumno_fkey foreign key (id_alumno) references alumnos(id_alumno);
+alter table alumno_tutor add constraint alumno_tutor_id_parentesco_fkey foreign key (id_parentesco) references parentescos(id_parentesco);
+alter table alumno_tutor add constraint alumno_tutor_id_tutor_fkey foreign key (id_tutor) references tutores(id_tutor);
 
 -- materias
-alter table materias add constraint materias_plan_id_fkey foreign key (plan_id) references planes_estudio(id);
-alter table materias add constraint materias_area_id_fkey foreign key (area_id) references areas(id);
+alter table materias add constraint materias_id_area_fkey foreign key (id_area) references areas(id_area);
+alter table materias add constraint materias_id_plan_estudio_fkey foreign key (id_plan_estudio) references planes_estudio(id_plan_estudio);
 
 -- grupos
-alter table grupos add constraint grupos_ciclo_id_fkey foreign key (ciclo_id) references ciclos_escolares(id);
-alter table grupos add constraint grupos_aula_id_fkey foreign key (aula_id) references aulas(id);
-alter table grupos add constraint grupos_tutor_id_fkey foreign key (tutor_id) references docentes(persona_id);
+alter table grupos add constraint grupos_id_aula_fkey foreign key (id_aula) references aulas(id_aula);
+alter table grupos add constraint grupos_id_ciclo_escolar_fkey foreign key (id_ciclo_escolar) references ciclos_escolares(id_ciclo_escolar);
+alter table grupos add constraint grupos_id_docente_asesor_fkey foreign key (id_docente_asesor) references docentes(id_docente);
 
 -- alumno_grupo
-alter table alumno_grupo add constraint alumno_grupo_alumno_id_fkey foreign key (alumno_id) references alumnos(persona_id);
-alter table alumno_grupo add constraint alumno_grupo_grupo_id_fkey foreign key (grupo_id) references grupos(id);
+alter table alumno_grupo add constraint alumno_grupo_id_alumno_fkey foreign key (id_alumno) references alumnos(id_alumno);
+alter table alumno_grupo add constraint alumno_grupo_id_grupo_fkey foreign key (id_grupo) references grupos(id_grupo);
 
 -- asignaciones
-alter table asignaciones add constraint asignaciones_grupo_id_fkey foreign key (grupo_id) references grupos(id);
-alter table asignaciones add constraint asignaciones_materia_id_fkey foreign key (materia_id) references materias(id);
-alter table asignaciones add constraint asignaciones_docente_id_fkey foreign key (docente_id) references docentes(persona_id);
+alter table asignaciones add constraint asignaciones_id_docente_fkey foreign key (id_docente) references docentes(id_docente);
+alter table asignaciones add constraint asignaciones_id_grupo_fkey foreign key (id_grupo) references grupos(id_grupo);
+alter table asignaciones add constraint asignaciones_id_materia_fkey foreign key (id_materia) references materias(id_materia);
 
 -- horarios
-alter table horarios add constraint horarios_asignacion_id_fkey foreign key (asignacion_id) references asignaciones(id);
-alter table horarios add constraint horarios_aula_id_fkey foreign key (aula_id) references aulas(id);
+alter table horarios add constraint horarios_id_asignacion_fkey foreign key (id_asignacion) references asignaciones(id_asignacion);
+alter table horarios add constraint horarios_id_aula_fkey foreign key (id_aula) references aulas(id_aula);
 
 -- periodos_evaluacion
-alter table periodos_evaluacion add constraint periodos_evaluacion_ciclo_id_fkey foreign key (ciclo_id) references ciclos_escolares(id);
+alter table periodos_evaluacion add constraint periodos_evaluacion_id_ciclo_escolar_fkey foreign key (id_ciclo_escolar) references ciclos_escolares(id_ciclo_escolar);
 
 -- calificaciones
-alter table calificaciones add constraint calificaciones_alumno_id_fkey foreign key (alumno_id) references alumnos(persona_id);
-alter table calificaciones add constraint calificaciones_asignacion_id_fkey foreign key (asignacion_id) references asignaciones(id);
-alter table calificaciones add constraint calificaciones_periodo_id_fkey foreign key (periodo_id) references periodos_evaluacion(id);
-alter table calificaciones add constraint calificaciones_registrado_por_fkey foreign key (registrado_por) references perfiles(id);
+alter table calificaciones add constraint calificaciones_id_alumno_fkey foreign key (id_alumno) references alumnos(id_alumno);
+alter table calificaciones add constraint calificaciones_id_asignacion_fkey foreign key (id_asignacion) references asignaciones(id_asignacion);
+alter table calificaciones add constraint calificaciones_id_periodo_evaluacion_fkey foreign key (id_periodo_evaluacion) references periodos_evaluacion(id_periodo_evaluacion);
+alter table calificaciones add constraint calificaciones_id_registrado_por_fkey foreign key (id_registrado_por) references perfiles(id_perfil);
 
 -- asistencias
-alter table asistencias add constraint asistencias_alumno_id_fkey foreign key (alumno_id) references alumnos(persona_id);
-alter table asistencias add constraint asistencias_asignacion_id_fkey foreign key (asignacion_id) references asignaciones(id);
-alter table asistencias add constraint asistencias_registrado_por_fkey foreign key (registrado_por) references perfiles(id);
+alter table asistencias add constraint asistencias_id_alumno_fkey foreign key (id_alumno) references alumnos(id_alumno);
+alter table asistencias add constraint asistencias_id_asignacion_fkey foreign key (id_asignacion) references asignaciones(id_asignacion);
+alter table asistencias add constraint asistencias_id_registrado_por_fkey foreign key (id_registrado_por) references perfiles(id_perfil);
 
 -- aspirantes
-alter table aspirantes add constraint aspirantes_persona_id_fkey foreign key (persona_id) references personas(id);
-alter table aspirantes add constraint aspirantes_tutor_id_fkey foreign key (tutor_id) references tutores(persona_id);
-alter table aspirantes add constraint aspirantes_ciclo_id_fkey foreign key (ciclo_id) references ciclos_escolares(id);
-alter table aspirantes add constraint aspirantes_escuela_secundaria_id_fkey foreign key (escuela_secundaria_id) references escuelas_secundaria(id);
-alter table aspirantes add constraint aspirantes_asignado_a_fkey foreign key (asignado_a) references perfiles(id);
+alter table aspirantes add constraint aspirantes_id_asignado_a_fkey foreign key (id_asignado_a) references perfiles(id_perfil);
+alter table aspirantes add constraint aspirantes_id_ciclo_escolar_fkey foreign key (id_ciclo_escolar) references ciclos_escolares(id_ciclo_escolar);
+alter table aspirantes add constraint aspirantes_id_escuela_secundaria_fkey foreign key (id_escuela_secundaria) references escuelas_secundaria(id_escuela_secundaria);
+alter table aspirantes add constraint aspirantes_id_persona_fkey foreign key (id_persona) references personas(id_persona);
+alter table aspirantes add constraint aspirantes_id_tutor_fkey foreign key (id_tutor) references tutores(id_tutor);
 
--- seguimiento_aspirante
-alter table seguimiento_aspirante add constraint seguimiento_aspirante_aspirante_id_fkey foreign key (aspirante_id) references aspirantes(id);
-alter table seguimiento_aspirante add constraint seguimiento_aspirante_canal_id_fkey foreign key (canal_id) references canales_contacto(id);
-alter table seguimiento_aspirante add constraint seguimiento_aspirante_registrado_por_fkey foreign key (registrado_por) references perfiles(id);
+-- seguimientos_aspirante
+alter table seguimientos_aspirante add constraint seguimientos_aspirante_id_aspirante_fkey foreign key (id_aspirante) references aspirantes(id_aspirante);
+alter table seguimientos_aspirante add constraint seguimientos_aspirante_id_canal_contacto_fkey foreign key (id_canal_contacto) references canales_contacto(id_canal_contacto);
+alter table seguimientos_aspirante add constraint seguimientos_aspirante_id_registrado_por_fkey foreign key (id_registrado_por) references perfiles(id_perfil);
 
 -- documentos
-alter table documentos add constraint documentos_persona_id_fkey foreign key (persona_id) references personas(id);
-alter table documentos add constraint documentos_validado_por_fkey foreign key (validado_por) references perfiles(id);
+alter table documentos add constraint documentos_id_persona_fkey foreign key (id_persona) references personas(id_persona);
+alter table documentos add constraint documentos_id_validado_por_fkey foreign key (id_validado_por) references perfiles(id_perfil);
 
 -- movimientos_alumno
-alter table movimientos_alumno add constraint movimientos_alumno_alumno_id_fkey foreign key (alumno_id) references alumnos(persona_id);
-alter table movimientos_alumno add constraint movimientos_alumno_ciclo_id_fkey foreign key (ciclo_id) references ciclos_escolares(id);
-alter table movimientos_alumno add constraint movimientos_alumno_grupo_anterior_id_fkey foreign key (grupo_anterior_id) references grupos(id);
-alter table movimientos_alumno add constraint movimientos_alumno_grupo_nuevo_id_fkey foreign key (grupo_nuevo_id) references grupos(id);
-alter table movimientos_alumno add constraint movimientos_alumno_registrado_por_fkey foreign key (registrado_por) references perfiles(id);
+alter table movimientos_alumno add constraint movimientos_alumno_id_alumno_fkey foreign key (id_alumno) references alumnos(id_alumno);
+alter table movimientos_alumno add constraint movimientos_alumno_id_ciclo_escolar_fkey foreign key (id_ciclo_escolar) references ciclos_escolares(id_ciclo_escolar);
+alter table movimientos_alumno add constraint movimientos_alumno_id_grupo_anterior_fkey foreign key (id_grupo_anterior) references grupos(id_grupo);
+alter table movimientos_alumno add constraint movimientos_alumno_id_grupo_nuevo_fkey foreign key (id_grupo_nuevo) references grupos(id_grupo);
+alter table movimientos_alumno add constraint movimientos_alumno_id_registrado_por_fkey foreign key (id_registrado_por) references perfiles(id_perfil);
 
 -- bitacora
-alter table bitacora add constraint bitacora_actor_id_fkey foreign key (actor_id) references perfiles(id);
+alter table bitacora add constraint bitacora_id_perfil_fkey foreign key (id_perfil) references perfiles(id_perfil);
 
 -- ############################################################################
 -- 3. índices
@@ -558,48 +559,48 @@ alter table bitacora add constraint bitacora_actor_id_fkey foreign key (actor_id
 -- ############################################################################
 
 create unique index personas_curp_key on personas (curp) where curp is not null;
-create unique index docentes_cedula_key on docentes (cedula) where cedula is not null;
+create unique index docentes_cedula_profesional_key on docentes (cedula_profesional) where cedula_profesional is not null;
 create unique index planes_estudio_clave_key on planes_estudio (clave) where clave is not null;
-create unique index materias_plan_id_clave_key on materias (plan_id, clave) where clave is not null;
+create unique index materias_id_plan_estudio_clave_key on materias (id_plan_estudio, clave) where clave is not null;
 create unique index ux_ocupaciones_nombre on ocupaciones (nombre);
 create unique index ux_aulas_nombre on aulas (nombre);
 create unique index ux_canales_contacto_nombre on canales_contacto (nombre);
 create unique index ux_estados_nombre on estados (nombre);
-create unique index ux_municipios_nombre on municipios (estado_id, nombre);
+create unique index ux_municipios_nombre on municipios (id_estado, nombre);
 create index ix_colonias_cp on colonias (codigo_postal);
-create unique index ux_colonias_nombre on colonias (municipio_id, nombre, codigo_postal);
-create index ix_direcciones_colonia on direcciones (colonia_id);
+create unique index ux_colonias_nombre on colonias (id_municipio, nombre, codigo_postal);
+create index ix_direcciones_colonia on direcciones (id_colonia);
 create index ix_personas_correo on personas (correo) where correo is not null;
 create index ix_personas_nombre on personas (apellido_paterno, apellido_materno, nombre);
 create index ix_telefonos_numero on telefonos (numero);
-create index ix_telefonos_persona on telefonos (persona_id);
-create unique index ux_telefono_principal on telefonos (persona_id) where es_principal = 1;
+create index ix_telefonos_persona on telefonos (id_persona);
+create unique index ux_telefono_principal on telefonos (id_persona) where es_principal = 1;
 create index ix_perfiles_rol on perfiles (rol);
 create index ix_alumnos_estado on alumnos (estado);
-create unique index ux_alumno_tutor_principal on alumno_tutor (alumno_id) where contacto_principal = 1;
+create unique index ux_alumno_tutor_principal on alumno_tutor (id_alumno) where contacto_principal = 1;
 create unique index ux_ciclo_activo on ciclos_escolares (activo) where activo = 1;
 create index ix_materias_semestre on materias (semestre);
-create index ix_grupos_ciclo on grupos (ciclo_id);
-create index ix_alumno_grupo_grupo on alumno_grupo (grupo_id);
-create index ix_asignaciones_docente on asignaciones (docente_id);
-create index ix_horarios_asignacion on horarios (asignacion_id);
-create unique index ux_horarios_asignacion_dia_inicio on horarios (asignacion_id, dia, hora_inicio);
-create unique index ux_periodos_ciclo_orden on periodos_evaluacion (ciclo_id, orden);
-create index ix_calificaciones_alumno on calificaciones (alumno_id);
-create index ix_calificaciones_periodo on calificaciones (periodo_id);
+create index ix_grupos_ciclo on grupos (id_ciclo_escolar);
+create index ix_alumno_grupo_grupo on alumno_grupo (id_grupo);
+create index ix_asignaciones_docente on asignaciones (id_docente);
+create index ix_horarios_asignacion on horarios (id_asignacion);
+create unique index ux_horarios_asignacion_dia_inicio on horarios (id_asignacion, dia_semana, hora_inicio);
+create unique index ux_periodos_ciclo_orden on periodos_evaluacion (id_ciclo_escolar, orden);
+create index ix_calificaciones_alumno on calificaciones (id_alumno);
+create index ix_calificaciones_periodo on calificaciones (id_periodo_evaluacion);
 create index ix_asistencias_fecha on asistencias (fecha);
 create index ix_aspirantes_creado on aspirantes (creado_en desc);
 create index ix_aspirantes_estado on aspirantes (estado);
 create index ix_aspirantes_ip on aspirantes (ip, creado_en);
-create index ix_aspirantes_persona on aspirantes (persona_id);
+create index ix_aspirantes_persona on aspirantes (id_persona);
 create unique index ux_aspirantes_folio on aspirantes (folio) where folio is not null;
-create index ix_seguimiento_aspirante on seguimiento_aspirante (aspirante_id, fecha desc);
-create index ix_documentos_persona on documentos (persona_id);
-create index ix_movimientos_alumno on movimientos_alumno (alumno_id, fecha desc);
-create index ix_bitacora_actor on bitacora (actor_id);
+create index ix_seguimientos_aspirante on seguimientos_aspirante (id_aspirante, fecha desc);
+create index ix_documentos_persona on documentos (id_persona);
+create index ix_movimientos_alumno on movimientos_alumno (id_alumno, fecha desc);
 create index ix_bitacora_fecha on bitacora (creado_en desc);
-create index ix_bitacora_tabla on bitacora (tabla, registro_id);
-create index ix_intentos_login_fecha on intentos_login (creado_en desc);
-create index ix_intentos_login_identificador on intentos_login (identificador);
+create index ix_bitacora_perfil on bitacora (id_perfil);
+create index ix_bitacora_tabla on bitacora (tabla_afectada, id_registro_afectado);
+create index ix_intentos_inicio_sesion_fecha on intentos_inicio_sesion (creado_en desc);
+create index ix_intentos_inicio_sesion_identificador on intentos_inicio_sesion (identificador);
 
 go

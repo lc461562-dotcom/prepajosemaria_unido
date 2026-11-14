@@ -24,22 +24,22 @@ if (portal_validar_post()) {
         $error = 'La contraseña nueva debe ser distinta a la actual.';
     } else {
         // Comprueba la actual (evita que alguien con la sesión abierta la cambie).
-        $verificacion = sb_login((string) $usuario['email'], $actual);
+        $verificacion = supabase_iniciar_sesion((string) $usuario['email'], $actual);
         if (!$verificacion['ok']) {
             $error = 'La contraseña actual no es correcta.';
         } else {
-            $r = http_json('PUT', sb_url('/auth/v1/user'), [
+            $respuesta = http_json('PUT', supabase_direccion('/auth/v1/user'), [
                 'apikey: ' . config('supabase_anon_key'),
                 'Authorization: Bearer ' . $token,
                 'Content-Type: application/json',
             ], ['password' => $nueva]);
 
-            if ($r['status'] !== 200) {
-                error_log('portal: cambio de contraseña: ' . http_mensaje($r));
-                $error = 'No se pudo cambiar la contraseña. ' . traducir_error_auth(http_mensaje($r));
+            if ($respuesta['status'] !== 200) {
+                error_log('portal: cambio de contraseña: ' . http_mensaje($respuesta));
+                $error = 'No se pudo cambiar la contraseña. ' . traducir_error_auth(http_mensaje($respuesta));
             } else {
-                sb_rest('PATCH', 'perfiles', ['id' => 'eq.' . $usuario['id']],
-                    ['debe_cambiar_password' => false], $token, false, 'return=minimal');
+                supabase_consulta('PATCH', 'perfiles', ['id_perfil' => 'eq.' . $usuario['id_perfil']],
+                    ['debe_cambiar_contrasena' => false], $token, false, 'return=minimal');
                 unset($_SESSION['perfil'], $_SESSION['perfil_en']);
                 flash('ok', 'Contraseña actualizada.');
                 redirigir('panel.php');

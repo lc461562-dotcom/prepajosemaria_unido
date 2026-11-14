@@ -20,8 +20,8 @@ require_once __DIR__ . '/nav.php';
  */
 function portal_inicio(array $roles = []): array
 {
-    $usuario = auth_requerido();
-    $token = auth_token();
+    $usuario = acceso_requerido();
+    $token = acceso_token();
 
     if ($token === null) {
         redirigir('index.php');
@@ -77,42 +77,42 @@ function portal_render(string $titulo, string $seccion, string $contenido, ?arra
 /** Tarjeta con título (atajo para las vistas). */
 function tarjeta(string $titulo, string $html, string $clase = ''): string
 {
-    return '<section class="panel-tarjeta ' . e($clase) . '"><h2>' . e($titulo) . '</h2>' . $html . '</section>';
+    return '<section class="panel-tarjeta ' . escapar($clase) . '"><h2>' . escapar($titulo) . '</h2>' . $html . '</section>';
 }
 
 /** Campo de formulario con su etiqueta. */
-function campo_form(string $id, string $etiqueta, string $valor = '', string $tipo = 'text', string $extra = ''): string
+function campo_form(string $nombre_campo, string $etiqueta, string $valor = '', string $tipo = 'text', string $extra = ''): string
 {
-    return '<label for="' . e($id) . '">' . e($etiqueta) . '</label>'
-        . '<input type="' . e($tipo) . '" id="' . e($id) . '" name="' . e($id) . '" value="' . e($valor) . '" ' . $extra . '>';
+    return '<label for="' . escapar($nombre_campo) . '">' . escapar($etiqueta) . '</label>'
+        . '<input type="' . escapar($tipo) . '" id="' . escapar($nombre_campo) . '" name="' . escapar($nombre_campo) . '" value="' . escapar($valor) . '" ' . $extra . '>';
 }
 
 /** Lista desplegable. $opciones: valor => texto. */
-function select_form(string $id, string $etiqueta, array $opciones, string $elegido = ''): string
+function select_form(string $nombre_campo, string $etiqueta, array $opciones, string $elegido = ''): string
 {
-    $html = '<label for="' . e($id) . '">' . e($etiqueta) . '</label><select id="' . e($id) . '" name="' . e($id) . '">';
+    $html = '<label for="' . escapar($nombre_campo) . '">' . escapar($etiqueta) . '</label><select id="' . escapar($nombre_campo) . '" name="' . escapar($nombre_campo) . '">';
     foreach ($opciones as $valor => $texto) {
-        $html .= '<option value="' . e((string) $valor) . '"' . ((string) $valor === $elegido ? ' selected' : '') . '>' . e($texto) . '</option>';
+        $html .= '<option value="' . escapar((string) $valor) . '"' . ((string) $valor === $elegido ? ' selected' : '') . '>' . escapar($texto) . '</option>';
     }
     return $html . '</select>';
 }
 
-/** Grupos del ciclo activo: id => «1° A · matutino». */
+/** Grupos del ciclo activo: id_grupo => «1° A · matutino». */
 function opciones_grupos(string $token): array
 {
-    $r = sb_rest('GET', 'grupos', [
-        'select' => 'id,semestre,nombre,turno,ciclos_escolares!inner(nombre,activo)',
+    $respuesta = supabase_consulta('GET', 'grupos', [
+        'select' => 'id_grupo,semestre,nombre,turno,ciclos_escolares!inner(nombre,activo)',
         'ciclos_escolares.activo' => 'eq.true',
         'order'  => 'semestre.asc,nombre.asc',
     ], null, $token);
 
-    $op = ['' => '— Sin grupo por ahora —'];
-    if ($r['status'] === 200 && is_array($r['data'])) {
-        foreach ($r['data'] as $g) {
-            $op[(string) $g['id']] = $g['semestre'] . '° ' . $g['nombre'] . ' · ' . $g['turno'];
+    $opciones = ['' => '— Sin grupo por ahora —'];
+    if ($respuesta['status'] === 200 && is_array($respuesta['data'])) {
+        foreach ($respuesta['data'] as $grupo) {
+            $opciones[(string) $grupo['id_grupo']] = $grupo['semestre'] . '° ' . $grupo['nombre'] . ' · ' . $grupo['turno'];
         }
     }
-    return $op;
+    return $opciones;
 }
 
 /** Aviso cuando falta la llave de servidor. */

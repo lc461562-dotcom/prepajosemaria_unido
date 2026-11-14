@@ -48,7 +48,7 @@ function modo_tecnico(): bool
 }
 
 /** Escapa texto para HTML. */
-function e($valor): string
+function escapar($valor): string
 {
     return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
@@ -67,8 +67,8 @@ function es_https(): bool
         return true;
     }
 
-    $proto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
-    return $proto === 'https';
+    $protocolo = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+    return $protocolo === 'https';
 }
 
 /** Fecha ISO (Y-m-d) a dd/mm/aaaa. */
@@ -124,7 +124,7 @@ function es_uuid(string $valor): bool
     );
 }
 
-/** «Paterno Materno» a partir de una fila de personas (desde 0010 son dos columnas). */
+/** «Paterno Materno» a partir de una fila de personas (apellido_paterno y apellido_materno). */
 function apellidos_de(array $persona): string
 {
     return trim(($persona['apellido_paterno'] ?? '') . ' ' . ($persona['apellido_materno'] ?? ''));
@@ -177,10 +177,10 @@ function campo(string $nombre, int $max = 200, string $origen = 'post'): string
 }
 
 /** ¿La fecha viene como AAAA-MM-DD y existe? */
-function fecha_valida(string $f): bool
+function fecha_valida(string $fecha): bool
 {
-    $d = DateTime::createFromFormat('Y-m-d', $f);
-    return $d !== false && $d->format('Y-m-d') === $f;
+    $fecha_convertida = DateTime::createFromFormat('Y-m-d', $fecha);
+    return $fecha_convertida !== false && $fecha_convertida->format('Y-m-d') === $fecha;
 }
 
 /** Contraseña temporal legible (sin caracteres que se confunden). */
@@ -189,7 +189,7 @@ function clave_temporal(int $largo = 10): string
     $alfabeto = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     $max = strlen($alfabeto) - 1;
     $clave = '';
-    for ($i = 0; $i < $largo; $i++) {
+    for ($indice = 0; $indice < $largo; $indice++) {
         $clave .= $alfabeto[random_int(0, $max)];
     }
     return $clave;

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * operaciones de servidor: resolver una matrícula, crear cuentas, auditar.
  */
 
-function sb_url(string $ruta): string
+function supabase_direccion(string $ruta): string
 {
     return config('supabase_url') . $ruta;
 }
@@ -22,7 +22,7 @@ function sb_url(string $ruta): string
  * @param bool                    $servicio  Usa service_role (omite RLS).
  * @param string|null             $prefer    Cabecera Prefer adicional.
  */
-function sb_rest(
+function supabase_consulta(
     string $metodo,
     string $tabla,
     array $consulta = [],
@@ -42,7 +42,7 @@ function sb_rest(
         ];
     }
 
-    $url = sb_url('/rest/v1/' . ltrim($tabla, '/'));
+    $url = supabase_direccion('/rest/v1/' . ltrim($tabla, '/'));
 
     if ($consulta !== []) {
         $url .= '?' . http_build_query($consulta, '', '&', PHP_QUERY_RFC3986);
@@ -69,11 +69,11 @@ function sb_rest(
 }
 
 /** Inicia sesión contra Supabase Auth con correo y contraseña. */
-function sb_login(string $correo, string $clave): array
+function supabase_iniciar_sesion(string $correo, string $clave): array
 {
     $respuesta = http_json(
         'POST',
-        sb_url('/auth/v1/token?grant_type=password'),
+        supabase_direccion('/auth/v1/token?grant_type=password'),
         [
             'apikey: ' . config('supabase_anon_key'),
             'Content-Type: application/json',
@@ -102,11 +102,11 @@ function sb_login(string $correo, string $clave): array
 }
 
 /** Renueva el token del usuario. */
-function sb_refrescar(string $refresh_token): array
+function supabase_renovar_token(string $refresh_token): array
 {
     $respuesta = http_json(
         'POST',
-        sb_url('/auth/v1/token?grant_type=refresh_token'),
+        supabase_direccion('/auth/v1/token?grant_type=refresh_token'),
         [
             'apikey: ' . config('supabase_anon_key'),
             'Content-Type: application/json',
@@ -129,15 +129,15 @@ function sb_refrescar(string $refresh_token): array
 }
 
 /** Perfil (rol y persona) de una cuenta. */
-function sb_perfil(string $token, string $usuario_id): ?array
+function supabase_perfil(string $token, string $id_perfil): ?array
 {
-    $respuesta = sb_rest(
+    $respuesta = supabase_consulta(
         'GET',
         'perfiles',
         [
-            'select' => 'rol,persona_id,activo,debe_cambiar_password,personas(nombre,apellido_paterno,apellido_materno)',
-            'id'     => 'eq.' . $usuario_id,
-            'limit'  => 1,
+            'select'    => 'rol,id_persona,activo,debe_cambiar_contrasena,personas(nombre,apellido_paterno,apellido_materno)',
+            'id_perfil' => 'eq.' . $id_perfil,
+            'limit'     => 1,
         ],
         null,
         $token
@@ -154,12 +154,12 @@ function sb_perfil(string $token, string $usuario_id): ?array
     $persona = is_array($fila['personas'] ?? null) ? $fila['personas'] : [];
 
     return [
-        'rol'        => (string) ($fila['rol'] ?? ''),
-        'persona_id' => (string) ($fila['persona_id'] ?? ''),
-        'activo'     => (bool) ($fila['activo'] ?? false),
-        'cambiar_clave' => (bool) ($fila['debe_cambiar_password'] ?? false),
-        'nombre'     => (string) ($persona['nombre'] ?? ''),
-        'apellidos'  => apellidos_de($persona),
+        'rol'           => (string) ($fila['rol'] ?? ''),
+        'id_persona'    => (string) ($fila['id_persona'] ?? ''),
+        'activo'        => (bool) ($fila['activo'] ?? false),
+        'cambiar_clave' => (bool) ($fila['debe_cambiar_contrasena'] ?? false),
+        'nombre'        => (string) ($persona['nombre'] ?? ''),
+        'apellidos'     => apellidos_de($persona),
     ];
 }
 

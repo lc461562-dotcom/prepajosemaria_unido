@@ -8,16 +8,16 @@ require __DIR__ . '/app/pagina.php';
 
 [$usuario, $token] = portal_inicio(['administrativo']);
 
-$r = sb_rest('GET', 'bitacora', [
-    'select' => 'creado_en,actor_correo,accion,tabla,registro_id,datos', 'order' => 'creado_en.desc', 'limit' => 200,
+$respuesta = supabase_consulta('GET', 'bitacora', [
+    'select' => 'creado_en,correo_perfil,accion,tabla_afectada,id_registro_afectado,datos', 'order' => 'creado_en.desc', 'limit' => 200,
 ], null, $token);
 
 $filas = '';
-foreach (($r['status'] === 200 && is_array($r['data']) ? $r['data'] : []) as $b) {
-    $cuando = (new DateTime((string) $b['creado_en']))->setTimezone(new DateTimeZone('America/Mexico_City'))->format('d/m/Y H:i');
-    $filas .= '<tr><td>' . e($cuando) . '</td><td>' . e($b['actor_correo'] ?? '—') . '</td>'
-        . '<td>' . e($b['accion']) . '</td><td>' . e($b['tabla'] ?? '') . '</td>'
-        . '<td>' . e(is_array($b['datos'] ?? null) ? json_encode($b['datos'], JSON_UNESCAPED_UNICODE) : '') . '</td></tr>';
+foreach (($respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : []) as $registro) {
+    $cuando = (new DateTime((string) $registro['creado_en']))->setTimezone(new DateTimeZone('America/Mexico_City'))->format('d/m/Y H:i');
+    $filas .= '<tr><td>' . escapar($cuando) . '</td><td>' . escapar($registro['correo_perfil'] ?? '—') . '</td>'
+        . '<td>' . escapar($registro['accion']) . '</td><td>' . escapar($registro['tabla_afectada'] ?? '') . '</td>'
+        . '<td>' . escapar(is_array($registro['datos'] ?? null) ? json_encode($registro['datos'], JSON_UNESCAPED_UNICODE) : '') . '</td></tr>';
 }
 
 $tabla = $filas !== ''

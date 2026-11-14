@@ -31,22 +31,22 @@ if (campo('plantilla', 1, 'get') === '1') {
 }
 
 if (campo('descargar', 1, 'get') === '1') {
-    $cred = $_SESSION['credenciales'] ?? [];
+    $credenciales_guardadas = $_SESSION['credenciales'] ?? [];
     unset($_SESSION['credenciales']);
-    if (!is_array($cred) || $cred === []) {
+    if (!is_array($credenciales_guardadas) || $credenciales_guardadas === []) {
         flash('info', 'Ya no hay credenciales por descargar (solo se guardan unos minutos).');
         redirigir('importar.php');
     }
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="credenciales_alumnos.csv"');
     header('Cache-Control: no-store');
-    $fh = fopen('php://output', 'w');
-    fwrite($fh, "\xEF\xBB\xBF");
-    fputcsv($fh, ['matricula', 'nombre', 'contrasena_temporal'], ',', '"', '');
-    foreach ($cred as $c) {
-        fputcsv($fh, $c, ',', '"', '');
+    $archivo_salida = fopen('php://output', 'w');
+    fwrite($archivo_salida, "\xEF\xBB\xBF");
+    fputcsv($archivo_salida, ['matricula', 'nombre', 'contrasena_temporal'], ',', '"', '');
+    foreach ($credenciales_guardadas as $credencial) {
+        fputcsv($archivo_salida, $credencial, ',', '"', '');
     }
-    fclose($fh);
+    fclose($archivo_salida);
     exit;
 }
 
@@ -92,32 +92,32 @@ if (portal_validar_post()) {
         redirigir('importar.php');
     }
 
-    // Grupos del ciclo activo: "semestre|nombre|turno" => id
-    $gr = sb_rest('GET', 'grupos', [
-        'select' => 'id,semestre,nombre,turno,ciclos_escolares!inner(activo)',
+    // Grupos del ciclo activo: "semestre|nombre|turno" => id_grupo
+    $respuesta_grupos = supabase_consulta('GET', 'grupos', [
+        'select' => 'id_grupo,semestre,nombre,turno,ciclos_escolares!inner(activo)',
         'ciclos_escolares.activo' => 'eq.true',
     ], null, $token);
     $mapa_grupos = [];
-    if ($gr['status'] === 200 && is_array($gr['data'])) {
-        foreach ($gr['data'] as $g) {
-            $mapa_grupos[$g['semestre'] . '|' . strtoupper((string) $g['nombre']) . '|' . $g['turno']] = (string) $g['id'];
+    if ($respuesta_grupos['status'] === 200 && is_array($respuesta_grupos['data'])) {
+        foreach ($respuesta_grupos['data'] as $grupo) {
+            $mapa_grupos[$grupo['semestre'] . '|' . strtoupper((string) $grupo['nombre']) . '|' . $grupo['turno']] = (string) $grupo['id_grupo'];
         }
     }
 
     $cuerpo = '';
     $credenciales = [];
-    $ok = $mal = 0;
+    $ok = $con_error = 0;
     $vistas = [];
 
-    foreach ($filas as $i => $fila) {
-        $n = $i + 2; // fila en el archivo (1 = encabezado)
-        $fila['grupo_id'] = '';
+    foreach ($filas as $indice => $fila) {
+        $numero_fila = $indice + 2; // fila en el archivo (1 = encabezado)
+        $fila['id_grupo'] = '';
         $semestre = preg_replace('/\D/', '', (string) ($fila['semestre'] ?? '')) ?? '';
         $letra = strtoupper(trim((string) ($fila['grupo'] ?? '')));
 
-        if ($semestre === '' && preg_match('/^(\d)\s*°?\s*([A-Z])$/u', $letra, $m)) {
-            $semestre = $m[1];
-            $letra = $m[2];
+        if ($semestre === '' && preg_match('/^(\d)\s*°?\s*([A-Z])$/u', $letra, $partes)) {
+            $semestre = $partes[1];
+            $letra = $partes[2];
         }
 
         $error = null;
@@ -125,39 +125,39 @@ if (portal_validar_post()) {
             $turno = strtolower(trim((string) ($fila['turno'] ?? ''))) ?: 'matutino';
             $clave = $semestre . '|' . $letra . '|' . $turno;
             if (isset($mapa_grupos[$clave])) {
-                $fila['grupo_id'] = $mapa_grupos[$clave];
+                $fila['id_grupo'] = $mapa_grupos[$clave];
             } else {
                 $error = 'No existe el grupo ' . $semestre . '° ' . $letra . ' (' . $turno . ') en el ciclo activo.';
             }
         }
 
-        $mat = normalizar_matricula((string) ($fila['matricula'] ?? ''));
-        if ($error === null && $mat !== '' && isset($vistas[$mat])) {
-            $error = 'Matrícula repetida en el archivo (fila ' . $vistas[$mat] . ').';
+        $matricula = normalizar_matricula((string) ($fila['matricula'] ?? ''));
+        if ($error === null && $matricula !== '' && isset($vistas[$matricula])) {
+            $error = 'Matrícula repetida en el archivo (fila ' . $vistas[$matricula] . ').';
         }
-        $vistas[$mat] = $n;
+        $vistas[$matricula] = $numero_fila;
 
-        $r = $error === null ? alta_alumno($fila, $usuario) : ['ok' => false, 'error' => $error];
+        $resultado = $error === null ? alta_alumno($fila, $usuario) : ['ok' => false, 'error' => $error];
         $nombre = trim((string) ($fila['nombre'] ?? '') . ' '
             . (string) ($fila['apellido_paterno'] ?? $fila['apellidos'] ?? '') . ' ' . (string) ($fila['apellido_materno'] ?? ''));
 
-        if ($r['ok']) {
+        if ($resultado['ok']) {
             $ok++;
-            $credenciales[] = [$r['matricula'], $nombre, $r['clave']];
-            $cuerpo .= '<tr class="fila-ok"><td>' . $n . '</td><td>' . e($r['matricula']) . '</td><td>' . e($nombre) . '</td><td>Creado</td><td><code>' . e($r['clave']) . '</code></td></tr>';
+            $credenciales[] = [$resultado['matricula'], $nombre, $resultado['clave']];
+            $cuerpo .= '<tr class="fila-ok"><td>' . $numero_fila . '</td><td>' . escapar($resultado['matricula']) . '</td><td>' . escapar($nombre) . '</td><td>Creado</td><td><code>' . escapar($resultado['clave']) . '</code></td></tr>';
         } else {
-            $mal++;
-            $cuerpo .= '<tr class="fila-error"><td>' . $n . '</td><td>' . e($mat) . '</td><td>' . e($nombre) . '</td><td colspan="2">' . e((string) $r['error']) . '</td></tr>';
+            $con_error++;
+            $cuerpo .= '<tr class="fila-error"><td>' . $numero_fila . '</td><td>' . escapar($matricula) . '</td><td>' . escapar($nombre) . '</td><td colspan="2">' . escapar((string) $resultado['error']) . '</td></tr>';
         }
     }
 
     if ($credenciales !== []) {
         $_SESSION['credenciales'] = $credenciales;
     }
-    bitacora_registrar($usuario, 'importar_alumnos', 'alumnos', null, ['creados' => $ok, 'errores' => $mal, 'archivo' => (string) $archivo['name']]);
+    bitacora_registrar($usuario, 'importar_alumnos', 'alumnos', null, ['creados' => $ok, 'errores' => $con_error, 'archivo' => (string) $archivo['name']]);
 
     $informe = tarjeta('Resultado de la importación',
-        '<p><strong>' . $ok . '</strong> creado(s) · <strong>' . $mal . '</strong> con error.</p>'
+        '<p><strong>' . $ok . '</strong> creado(s) · <strong>' . $con_error . '</strong> con error.</p>'
         . ($ok > 0 ? '<p class="aviso aviso-info">Las contraseñas temporales solo se muestran ahora. <a href="importar.php?descargar=1">Descargar credenciales (CSV)</a>. Cada alumno deberá cambiarla al entrar.</p>' : '')
         . '<div class="tabla-scroll"><table class="tabla-panel"><thead><tr><th>Fila</th><th>Matrícula</th><th>Alumno</th><th>Estado</th><th>Contraseña temporal</th></tr></thead><tbody>'
         . $cuerpo . '</tbody></table></div>');

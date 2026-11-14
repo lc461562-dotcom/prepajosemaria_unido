@@ -149,7 +149,7 @@ no depende de una regla de Apache.
 
 ## 3. Base de datos
 
-La base se crea con `base-de-datos/01_esquema.sql` y `02_catalogos.sql` (ver
+La base se crea con `base-de-datos/01_tablas.sql`, `02_seguridad_y_funciones.sql` y `03_catalogos.sql` (ver
 [`instalacion.md`](instalacion.md)). El portal necesita la versión normalizada:
 `diagnostico.php` avisa si falta.
 
@@ -165,7 +165,7 @@ columna `apellidos` también sirve: se separa en paterno y materno.
 
 `base-de-datos/plantillas/alumnos_ejemplo.xlsx` trae 24 alumnos ficticios de
 1° A matutino (matrículas `26-0101` a `26-0124`) para probar. Antes hay que
-cargar `03_datos_ejemplo.sql`, que crea el grupo. Para borrarlos:
+cargar `04_datos_ejemplo.sql`, que crea el grupo. Para borrarlos:
 `borrar_datos_ejemplo.sql` y las cuentas en Authentication → Users.
 
 ---
@@ -206,7 +206,7 @@ y la clave de servicio no saldrá del servidor.
 | Mensajes de error genéricos | `app/auth.php` |
 | Escapado de toda salida HTML | `e()` en `app/helpers.php` |
 | Consultas parametrizadas por PostgREST | `app/datos.php` |
-| RLS como última barrera | `base-de-datos/01_esquema.sql`, sección 15 |
+| RLS como última barrera | `base-de-datos/02_seguridad_y_funciones.sql`, sección 7 |
 | CSP, `X-Frame-Options`, `nosniff` | `app/bootstrap.php` |
 | `service_role` solo en servidor | `.env` + `.gitignore` |
 

@@ -19,23 +19,23 @@ if (!is_string($ruta_env) || $ruta_env === '') {
     $ruta_env = dirname(__DIR__) . '/.env';
 }
 
-$env = cargar_env($ruta_env);
+$valores_archivo_env = cargar_env($ruta_env);
 
-$texto = static function (string $clave, string $defecto = '') use ($env): string {
-    $valor = $env[$clave] ?? '';
+$texto = static function (string $clave, string $defecto = '') use ($valores_archivo_env): string {
+    $valor = $valores_archivo_env[$clave] ?? '';
     return trim($valor) !== '' ? trim($valor) : $defecto;
 };
 
-$entero = static function (string $clave, int $defecto, int $minimo, int $maximo) use ($env): int {
-    $valor = isset($env[$clave]) ? (int) $env[$clave] : $defecto;
+$entero = static function (string $clave, int $defecto, int $minimo, int $maximo) use ($valores_archivo_env): int {
+    $valor = isset($valores_archivo_env[$clave]) ? (int) $valores_archivo_env[$clave] : $defecto;
     return max($minimo, min($maximo, $valor));
 };
 
-$bandera = static function (string $clave, bool $defecto = false) use ($env): bool {
-    if (!isset($env[$clave])) {
+$bandera = static function (string $clave, bool $defecto = false) use ($valores_archivo_env): bool {
+    if (!isset($valores_archivo_env[$clave])) {
         return $defecto;
     }
-    return in_array(strtolower(trim($env[$clave])), ['1', 'true', 'si', 'sí', 'yes', 'on'], true);
+    return in_array(strtolower(trim($valores_archivo_env[$clave])), ['1', 'true', 'si', 'sí', 'yes', 'on'], true);
 };
 
 return [

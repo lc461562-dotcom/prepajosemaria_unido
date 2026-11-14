@@ -11,7 +11,7 @@ require __DIR__ . '/app/altas.php';
 header('Cache-Control: no-store');
 
 $resultado = '';
-$v = ['nombre' => '', 'apellido_paterno' => '', 'apellido_materno' => '', 'correo' => '', 'cedula' => '', 'area' => ''];
+$valores = ['nombre' => '', 'apellido_paterno' => '', 'apellido_materno' => '', 'correo' => '', 'cedula_profesional' => '', 'area' => ''];
 
 if (portal_validar_post()) {
     if (!servicio_listo()) {
@@ -19,54 +19,54 @@ if (portal_validar_post()) {
         redirigir('docentes.php');
     }
     if (campo('accion', 10) === 'cuenta') {
-        $r = es_uuid(campo('persona', 40)) ? cuenta_para_docente(campo('persona', 40), $usuario) : ['ok' => false, 'error' => 'Docente no válido.'];
-        if ($r['ok']) {
+        $respuesta = es_uuid(campo('id_docente', 40)) ? cuenta_para_docente(campo('id_docente', 40), $usuario) : ['ok' => false, 'error' => 'Docente no válido.'];
+        if ($respuesta['ok']) {
             $resultado = '<div class="credenciales"><h3>Cuenta creada</h3>'
-                . '<p>Usuario: <strong>' . e($r['correo']) . '</strong><br>Contraseña temporal: <strong><code>' . e($r['clave']) . '</code></strong></p>'
+                . '<p>Usuario: <strong>' . escapar($respuesta['correo']) . '</strong><br>Contraseña temporal: <strong><code>' . escapar($respuesta['clave']) . '</code></strong></p>'
                 . '<p>Solo se muestra ahora. Deberá cambiarla en su primer acceso.</p></div>';
         } else {
-            flash('error', (string) $r['error']);
+            flash('error', (string) $respuesta['error']);
             redirigir('docentes.php');
         }
     } else {
-    foreach ($v as $k => $_) {
-        $v[$k] = campo($k, 120);
+    foreach ($valores as $nombre_campo => $_) {
+        $valores[$nombre_campo] = campo($nombre_campo, 120);
     }
-    $r = alta_docente($v, $usuario);
-    if ($r['ok']) {
+    $respuesta = alta_docente($valores, $usuario);
+    if ($respuesta['ok']) {
         $resultado = '<div class="credenciales"><h3>Docente registrado</h3>'
-            . '<p>Usuario: <strong>' . e(strtolower($v['correo'])) . '</strong><br>Contraseña temporal: <strong><code>' . e($r['clave']) . '</code></strong></p>'
+            . '<p>Usuario: <strong>' . escapar(strtolower($valores['correo'])) . '</strong><br>Contraseña temporal: <strong><code>' . escapar($respuesta['clave']) . '</code></strong></p>'
             . '<p>Solo se muestra ahora. Deberá cambiarla en su primer acceso. Después asígnale materias en «Grupos y materias».</p></div>';
-        $v = array_map(static fn() => '', $v);
+        $valores = array_map(static fn() => '', $valores);
     } else {
-        flash('error', (string) $r['error']);
+        flash('error', (string) $respuesta['error']);
     }
     }
 }
 
 $con_cuenta = [];
-$pr = sb_rest('GET', 'perfiles', ['select' => 'persona_id', 'rol' => 'eq.docente'], null, $token);
-foreach (($pr['status'] === 200 && is_array($pr['data']) ? $pr['data'] : []) as $x) {
-    $con_cuenta[(string) $x['persona_id']] = true;
+$respuesta_perfiles = supabase_consulta('GET', 'perfiles', ['select' => 'id_persona', 'rol' => 'eq.docente'], null, $token);
+foreach (($respuesta_perfiles['status'] === 200 && is_array($respuesta_perfiles['data']) ? $respuesta_perfiles['data'] : []) as $perfil) {
+    $con_cuenta[(string) $perfil['id_persona']] = true;
 }
 
-$r = sb_rest('GET', 'docentes', [
-    'select' => 'persona_id,cedula,activo,areas(nombre),personas(nombre,apellido_paterno,apellido_materno,correo)',
+$respuesta = supabase_consulta('GET', 'docentes', [
+    'select' => 'id_docente,cedula_profesional,activo,areas(nombre),personas(nombre,apellido_paterno,apellido_materno,correo)',
     'order'  => 'creado_en.asc',
 ], null, $token);
 
 $filas = '';
-foreach (($r['status'] === 200 && is_array($r['data']) ? $r['data'] : []) as $d) {
-    $p = is_array($d['personas'] ?? null) ? $d['personas'] : [];
-    $filas .= '<tr><td>' . e(trim(apellidos_de($p) . ', ' . ($p['nombre'] ?? ''), ', ')) . '</td>'
-        . '<td>' . e($p['correo'] ?? '—') . '</td><td>' . e($d['areas']['nombre'] ?? '—') . '</td>'
-        . '<td>' . e($d['cedula'] ?? '—') . '</td>'
-        . '<td>' . (!servicio_listo() ? '' : (isset($con_cuenta[(string) $d['persona_id']])
+foreach (($respuesta['status'] === 200 && is_array($respuesta['data']) ? $respuesta['data'] : []) as $docente) {
+    $persona = is_array($docente['personas'] ?? null) ? $docente['personas'] : [];
+    $filas .= '<tr><td>' . escapar(trim(apellidos_de($persona) . ', ' . ($persona['nombre'] ?? ''), ', ')) . '</td>'
+        . '<td>' . escapar($persona['correo'] ?? '—') . '</td><td>' . escapar($docente['areas']['nombre'] ?? '—') . '</td>'
+        . '<td>' . escapar($docente['cedula_profesional'] ?? '—') . '</td>'
+        . '<td>' . (!servicio_listo() ? '' : (isset($con_cuenta[(string) $docente['id_docente']])
             ? '<form method="post" action="restablecer.php" class="form-en-linea">' . csrf_campo()
-              . '<input type="hidden" name="persona" value="' . e($d['persona_id']) . '"><input type="hidden" name="volver" value="docentes.php">'
+              . '<input type="hidden" name="id_persona" value="' . escapar($docente['id_docente']) . '"><input type="hidden" name="volver" value="docentes.php">'
               . '<button type="submit" class="boton-tabla">Restablecer contraseña</button></form>'
             : '<form method="post" action="docentes.php" class="form-en-linea">' . csrf_campo()
-              . '<input type="hidden" name="accion" value="cuenta"><input type="hidden" name="persona" value="' . e($d['persona_id']) . '">'
+              . '<input type="hidden" name="accion" value="cuenta"><input type="hidden" name="id_docente" value="' . escapar($docente['id_docente']) . '">'
               . '<button type="submit" class="boton-tabla">Crear cuenta</button></form>')) . '</td></tr>';
 }
 
@@ -75,19 +75,19 @@ $lista = $filas !== ''
     : '<p class="panel-vacio">Aún no hay docentes registrados.</p>';
 
 $areas = ['' => '—'];
-$ar = sb_rest('GET', 'areas', ['select' => 'nombre', 'order' => 'nombre.asc'], null, $token);
-foreach (($ar['status'] === 200 && is_array($ar['data']) ? $ar['data'] : []) as $a) {
-    $areas[(string) $a['nombre']] = (string) $a['nombre'];
+$respuesta_areas = supabase_consulta('GET', 'areas', ['select' => 'nombre', 'order' => 'nombre.asc'], null, $token);
+foreach (($respuesta_areas['status'] === 200 && is_array($respuesta_areas['data']) ? $respuesta_areas['data'] : []) as $area) {
+    $areas[(string) $area['nombre']] = (string) $area['nombre'];
 }
 
 $form = !servicio_listo() ? '<p class="aviso aviso-error">Falta <code>SUPABASE_SERVICE_KEY</code> en <code>portal/.env</code> para dar de alta cuentas.</p>'
     : '<form method="post" action="docentes.php" class="formulario-portal formulario-doble" autocomplete="off">' . csrf_campo()
-    . campo_form('nombre', 'Nombre(s) *', $v['nombre'], 'text', 'required maxlength="120"')
-    . campo_form('apellido_paterno', 'Apellido paterno *', $v['apellido_paterno'], 'text', 'required maxlength="120"')
-    . campo_form('apellido_materno', 'Apellido materno', $v['apellido_materno'], 'text', 'maxlength="120"')
-    . campo_form('correo', 'Correo (será su usuario) *', $v['correo'], 'email', 'required maxlength="120"')
-    . campo_form('cedula', 'Cédula profesional', $v['cedula'], 'text', 'maxlength="20"')
-    . select_form('area', 'Área', $areas, $v['area'])
+    . campo_form('nombre', 'Nombre(s) *', $valores['nombre'], 'text', 'required maxlength="120"')
+    . campo_form('apellido_paterno', 'Apellido paterno *', $valores['apellido_paterno'], 'text', 'required maxlength="120"')
+    . campo_form('apellido_materno', 'Apellido materno', $valores['apellido_materno'], 'text', 'maxlength="120"')
+    . campo_form('correo', 'Correo (será su usuario) *', $valores['correo'], 'email', 'required maxlength="120"')
+    . campo_form('cedula_profesional', 'Cédula profesional', $valores['cedula_profesional'], 'text', 'maxlength="20"')
+    . select_form('area', 'Área', $areas, $valores['area'])
     . '<button type="submit" class="boton">Registrar docente</button></form>';
 
 portal_render('Docentes', 'docentes', '<div class="contenedor">' . $resultado . tarjeta('Docentes', $lista) . tarjeta('Alta de docente', $form) . '</div>');

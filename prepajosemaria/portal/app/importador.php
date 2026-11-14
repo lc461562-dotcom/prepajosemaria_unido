@@ -7,24 +7,24 @@ declare(strict_types=1);
  */
 
 /** Nombre de columna normalizado: «Fecha de nacimiento» → fecha_de_nacimiento. */
-function columna_normalizada(string $t): string
+function columna_normalizada(string $texto): string
 {
-    $t = trim(mb_strtolower($t));
-    $t = strtr($t, ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n']);
-    return trim(preg_replace('/[^a-z0-9]+/', '_', $t) ?? '', '_');
+    $texto = trim(mb_strtolower($texto));
+    $texto = strtr($texto, ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n']);
+    return trim(preg_replace('/[^a-z0-9]+/', '_', $texto) ?? '', '_');
 }
 
 /** Equivalencias de encabezados que la gente escribe de distintas formas. */
-function columna_canonica(string $t): string
+function columna_canonica(string $texto): string
 {
-    $n = columna_normalizada($t);
+    $nombre_normalizado = columna_normalizada($texto);
     $alias = [
         'fecha_de_nacimiento' => 'fecha_nacimiento', 'nacimiento' => 'fecha_nacimiento',
         'apellido' => 'apellidos', 'paterno' => 'apellido_paterno', 'primer_apellido' => 'apellido_paterno', 'materno' => 'apellido_materno', 'segundo_apellido' => 'apellido_materno', 'tutor_paterno' => 'tutor_apellido_paterno', 'tutor_materno' => 'tutor_apellido_materno', 'nombres' => 'nombre', 'correo_electronico' => 'correo', 'email' => 'correo',
         'semestre_grupo' => 'grupo', 'telefono_tutor' => 'tutor_telefono', 'nombre_tutor' => 'tutor_nombre',
         'apellidos_tutor' => 'tutor_apellidos', 'parentesco_tutor' => 'parentesco', 'matricula_alumno' => 'matricula', 'celular' => 'telefono', 'telefono_alumno' => 'telefono', 'codigo_postal' => 'cp', 'c_p' => 'cp', 'numero_exterior' => 'numero', 'domicilio' => 'calle',
     ];
-    return $alias[$n] ?? $n;
+    return $alias[$nombre_normalizado] ?? $nombre_normalizado;
 }
 
 /**
@@ -34,12 +34,12 @@ function columna_canonica(string $t): string
  */
 function leer_tabla(string $ruta, string $nombre_original): array
 {
-    $ext = strtolower(pathinfo($nombre_original, PATHINFO_EXTENSION));
+    $extension = strtolower(pathinfo($nombre_original, PATHINFO_EXTENSION));
 
     try {
-        $matriz = $ext === 'xlsx' ? leer_xlsx($ruta) : ($ext === 'csv' ? leer_csv($ruta) : null);
-    } catch (Throwable $t) {
-        error_log('portal: importador: ' . $t->getMessage());
+        $matriz = $extension === 'xlsx' ? leer_xlsx($ruta) : ($extension === 'csv' ? leer_csv($ruta) : null);
+    } catch (Throwable $excepcion) {
+        error_log('portal: importador: ' . $excepcion->getMessage());
         return ['filas' => [], 'error' => 'No se pudo leer el archivo. Verifica que no esté dañado.'];
     }
 
@@ -50,20 +50,20 @@ function leer_tabla(string $ruta, string $nombre_original): array
         return ['filas' => [], 'error' => 'El archivo no tiene datos (necesita encabezados y al menos una fila).'];
     }
 
-    $encabezados = array_map(static fn($c) => columna_canonica((string) $c), array_shift($matriz));
+    $encabezados = array_map(static fn($encabezado) => columna_canonica((string) $encabezado), array_shift($matriz));
     $filas = [];
 
     foreach ($matriz as $fila) {
-        if (count(array_filter($fila, static fn($v) => trim((string) $v) !== '')) === 0) {
+        if (count(array_filter($fila, static fn($valor_celda) => trim((string) $valor_celda) !== '')) === 0) {
             continue; // fila vacía
         }
-        $reg = [];
-        foreach ($encabezados as $i => $col) {
-            if ($col !== '') {
-                $reg[$col] = trim((string) ($fila[$i] ?? ''));
+        $registro = [];
+        foreach ($encabezados as $posicion => $columna) {
+            if ($columna !== '') {
+                $registro[$columna] = trim((string) ($fila[$posicion] ?? ''));
             }
         }
-        $filas[] = $reg;
+        $filas[] = $registro;
     }
 
     return ['filas' => $filas, 'error' => null];
@@ -78,14 +78,14 @@ function leer_csv(string $ruta): array
     }
 
     $primera = strtok($texto, "\n") ?: '';
-    $sep = substr_count($primera, ';') > substr_count($primera, ',') ? ';' : ',';
+    $separador = substr_count($primera, ';') > substr_count($primera, ',') ? ';' : ',';
 
     $flujo = fopen('php://temp', 'r+');
     fwrite($flujo, $texto);
     rewind($flujo);
 
     $matriz = [];
-    while (($fila = fgetcsv($flujo, 0, $sep, '"', '')) !== false) {
+    while (($fila = fgetcsv($flujo, 0, $separador, '"', '')) !== false) {
         $matriz[] = $fila;
     }
     fclose($flujo);
@@ -95,75 +95,75 @@ function leer_csv(string $ruta): array
 
 function leer_xlsx(string $ruta): array
 {
-    $zip = new ZipArchive();
-    if ($zip->open($ruta) !== true) {
+    $archivo_zip = new ZipArchive();
+    if ($archivo_zip->open($ruta) !== true) {
         throw new RuntimeException('No es un .xlsx válido');
     }
 
     $compartidas = [];
-    $xml = $zip->getFromName('xl/sharedStrings.xml');
-    if ($xml !== false) {
-        $doc = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NONET);
-        foreach ($doc->si ?? [] as $si) {
-            $t = '';
-            if (isset($si->t)) {
-                $t = (string) $si->t;
+    $contenido_xml = $archivo_zip->getFromName('xl/sharedStrings.xml');
+    if ($contenido_xml !== false) {
+        $documento_xml = simplexml_load_string($contenido_xml, 'SimpleXMLElement', LIBXML_NONET);
+        foreach ($documento_xml->si ?? [] as $cadena) {
+            $texto_cadena = '';
+            if (isset($cadena->t)) {
+                $texto_cadena = (string) $cadena->t;
             } else {
-                foreach ($si->r ?? [] as $r) {
-                    $t .= (string) $r->t;
+                foreach ($cadena->r ?? [] as $fragmento) {
+                    $texto_cadena .= (string) $fragmento->t;
                 }
             }
-            $compartidas[] = $t;
+            $compartidas[] = $texto_cadena;
         }
     }
 
     // Primera hoja según el libro (por si no se llama sheet1).
     $hoja = 'xl/worksheets/sheet1.xml';
-    if ($zip->locateName($hoja) === false) {
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $n = (string) $zip->getNameIndex($i);
-            if (preg_match('#^xl/worksheets/[^/]+\.xml$#', $n)) {
-                $hoja = $n;
+    if ($archivo_zip->locateName($hoja) === false) {
+        for ($indice = 0; $indice < $archivo_zip->numFiles; $indice++) {
+            $nombre_hoja = (string) $archivo_zip->getNameIndex($indice);
+            if (preg_match('#^xl/worksheets/[^/]+\.xml$#', $nombre_hoja)) {
+                $hoja = $nombre_hoja;
                 break;
             }
         }
     }
 
-    $xml = $zip->getFromName($hoja);
-    $zip->close();
-    if ($xml === false) {
+    $contenido_xml = $archivo_zip->getFromName($hoja);
+    $archivo_zip->close();
+    if ($contenido_xml === false) {
         throw new RuntimeException('Hoja no encontrada');
     }
 
-    $doc = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NONET);
+    $documento_xml = simplexml_load_string($contenido_xml, 'SimpleXMLElement', LIBXML_NONET);
     $matriz = [];
 
-    foreach ($doc->sheetData->row ?? [] as $row) {
+    foreach ($documento_xml->sheetData->row ?? [] as $renglon) {
         $fila = [];
-        foreach ($row->c as $c) {
-            $ref = (string) $c['r'];
-            $letras = preg_replace('/\d+/', '', $ref) ?? '';
-            $col = 0;
-            foreach (str_split($letras) as $ch) {
-                $col = $col * 26 + (ord($ch) - 64);
+        foreach ($renglon->c as $celda) {
+            $referencia = (string) $celda['r'];
+            $letras = preg_replace('/\d+/', '', $referencia) ?? '';
+            $numero_columna = 0;
+            foreach (str_split($letras) as $letra) {
+                $numero_columna = $numero_columna * 26 + (ord($letra) - 64);
             }
-            $col--;
+            $numero_columna--;
 
-            $tipo = (string) $c['t'];
+            $tipo = (string) $celda['t'];
             if ($tipo === 's') {
-                $valor = $compartidas[(int) $c->v] ?? '';
+                $valor = $compartidas[(int) $celda->v] ?? '';
             } elseif ($tipo === 'inlineStr') {
-                $valor = (string) $c->is->t;
+                $valor = (string) $celda->is->t;
             } else {
-                $valor = (string) $c->v;
+                $valor = (string) $celda->v;
             }
-            $fila[$col] = $valor;
+            $fila[$numero_columna] = $valor;
         }
         if ($fila !== []) {
             $max = max(array_keys($fila));
             $completa = [];
-            for ($i = 0; $i <= $max; $i++) {
-                $completa[$i] = $fila[$i] ?? '';
+            for ($indice = 0; $indice <= $max; $indice++) {
+                $completa[$indice] = $fila[$indice] ?? '';
             }
             $matriz[] = $completa;
         }
@@ -179,8 +179,8 @@ function fecha_de_excel(string $valor): string
         return gmdate('Y-m-d', ((int) $valor - 25569) * 86400);
     }
     // Acepta también DD/MM/AAAA.
-    if (preg_match('#^(\d{1,2})/(\d{1,2})/(\d{4})$#', $valor, $m)) {
-        return sprintf('%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1]);
+    if (preg_match('#^(\d{1,2})/(\d{1,2})/(\d{4})$#', $valor, $partes_fecha)) {
+        return sprintf('%04d-%02d-%02d', (int) $partes_fecha[3], (int) $partes_fecha[2], (int) $partes_fecha[1]);
     }
     return $valor;
 }

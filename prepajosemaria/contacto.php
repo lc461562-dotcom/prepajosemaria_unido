@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Recibe el formulario «Apartar lugar» de contacto.html y guarda al aspirante
- * en Supabase por medio de la función registrar_aspirante() (migración 0010).
+ * en Supabase por medio de la función registrar_aspirante().
  *
  * Usa la llave pública: el visitante no tiene permiso sobre ninguna tabla; la
  * función valida los datos, limita a 5 registros por hora por conexión y crea
@@ -59,7 +59,7 @@ if (!$valido) {
 
 $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 
-$r = sb_rest('POST', 'rpc/registrar_aspirante', [], ['p' => [
+$respuesta = supabase_consulta('POST', 'rpc/registrar_aspirante', [], ['p' => [
     'nombre'                   => $nombre,
     'apellido_paterno'         => $paterno,
     'apellido_materno'         => $materno,
@@ -69,17 +69,18 @@ $r = sb_rest('POST', 'rpc/registrar_aspirante', [], ['p' => [
     'ciclo'                    => $ciclo,
     'grado_interes'            => $grado,
     'colegio'                  => $colegio,
-    'origen'                   => 'contacto',
+    'origen'                   => 'formulario_contacto',
     'acepta_privacidad'        => true,
+    'aviso_privacidad_version' => '2026-11',   // cambiarla cuando se publique un aviso nuevo
     'ip'                       => filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : null,
     'user_agent'               => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
 ]]);
 
-if ($r['status'] >= 200 && $r['status'] < 300) {
+if ($respuesta['status'] >= 200 && $respuesta['status'] < 300) {
     volver_a_contacto('enviado=1');
 }
 
-$codigo = is_array($r['data'] ?? null) ? (string) ($r['data']['code'] ?? '') : '';
+$codigo = is_array($respuesta['data'] ?? null) ? (string) ($respuesta['data']['code'] ?? '') : '';
 if ($codigo === '54000') {
     volver_a_contacto('error=limite');
 }
@@ -87,5 +88,5 @@ if ($codigo === '22023') {
     volver_a_contacto('error=datos');
 }
 
-error_log('portal: contacto.php: ' . http_mensaje($r));
+error_log('portal: contacto.php: ' . http_mensaje($respuesta));
 volver_a_contacto('error=servidor');

@@ -10,8 +10,8 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !csrf_valido()) {
-    redirigir(auth_usuario() !== null ? 'panel.php' : 'index.php');
+    redirigir(acceso_usuario() !== null ? 'panel.php' : 'index.php');
 }
 
-auth_cerrar();
+acceso_cerrar();
 redirigir('index.php');
