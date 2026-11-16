@@ -398,6 +398,9 @@ html.saliendo main, html.saliendo .pie { opacity: 0; transform: translateY(-8px)
 /* Diapositiva de valor / hito: texto sobre una línea, sin caja */
 .diap-texto { width: clamp(240px, 26vw, 320px); border-top: 3px solid var(--linea-acento); padding-top: 18px; }
 .diap-texto .grande { display: block; font-family: var(--fuente-titulo); font-size: 1.7rem; font-weight: 700; color: var(--texto-titulo); margin-bottom: 8px; line-height: 1.15; }
+.diap-texto-encabezado { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.diap-texto-encabezado > img { width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; filter: brightness(0) invert(1); }
+.diap-texto-encabezado .grande { margin-bottom: 0; }
 .banda-oscura .diap-texto .grande { color: var(--texto-claro); }
 .diap-texto p { color: var(--texto-suave); }
 .banda-oscura .diap-texto p { color: var(--texto-claro-suave); }
@@ -449,8 +452,10 @@ html:not(.js) .tab-panel { margin-bottom: 28px; }
 .ideas .emoji { font-size: 1.7rem; line-height: 1.2; flex-shrink: 0; }
 .ideas .instalaciones-icono { display: block; width: 32px; height: 32px; flex: 0 0 32px; }
 .ideas .instalaciones-icono img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.ideas-columnas > li > img { width: 20px; height: 20px; flex: 0 0 20px; filter: brightness(0) saturate(100%) invert(16%) sepia(25%) saturate(1498%) hue-rotate(169deg) brightness(93%) contrast(96%); }
+.ideas-columnas > li > img { width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; filter: brightness(0) saturate(100%) invert(16%) sepia(25%) saturate(1498%) hue-rotate(169deg) brightness(93%) contrast(96%); }
 .ideas h3 { font-size: 1.08rem; margin-bottom: 2px; font-family: var(--fuente); }
+.icono-titulo, .ideas-iconos-encabezado h3 { display: flex; align-items: center; gap: 8px; }
+.icono-titulo > img, .ideas-iconos-encabezado h3 > img { width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; filter: brightness(0) saturate(100%) invert(16%) sepia(25%) saturate(1498%) hue-rotate(169deg) brightness(93%) contrast(96%); }
 .ideas p  { color: var(--texto-suave); font-size: 0.95rem; }
 /* Variante en columnas verticales con línea superior */
 .ideas-columnas { row-gap: 32px; }
