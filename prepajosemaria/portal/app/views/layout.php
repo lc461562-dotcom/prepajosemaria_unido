@@ -31,7 +31,7 @@ $nombre_usuario = $usuario !== null
   <title><?= escapar($titulo) ?> | Control escolar · Preparatoria José María Morelos y Pavón</title>
   <link rel="icon" href="../img/logos/escudo.png">
   <link rel="stylesheet" href="../css/estilos.css?v=6">
-  <link rel="stylesheet" href="../css/portal-app.css?v=6">
+  <link rel="stylesheet" href="../css/portal-app.css?v=9">
   <script src="portal.js?v=6" defer></script>
 </head>
 <body class="<?= escapar($body_class) ?>">
@@ -73,7 +73,7 @@ $nombre_usuario = $usuario !== null
           <?php endif; ?>
           <a class="portal-menu-enlace<?= ($seccion ?? '') === $clave_menu ? ' activo' : '' ?>"
              href="<?= escapar($item[1]) ?>"<?= ($seccion ?? '') === $clave_menu ? ' aria-current="page"' : '' ?>>
-            <span aria-hidden="true"><?= escapar($item[2] ?? '•') ?></span><?= escapar($item[0]) ?>
+             <span aria-hidden="true"><?= str_starts_with((string) ($item[2] ?? ''), '<') ? $item[2] : escapar($item[2] ?? '•') ?></span><?= escapar($item[0]) ?>
           </a>
         <?php endforeach; ?>
         <?php if ($grupo_abierto !== null): ?></div><?php endif; ?>

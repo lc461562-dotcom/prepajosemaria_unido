@@ -128,8 +128,8 @@
 
   /* ---- 4) PESTAÑAS ---- */
   document.querySelectorAll("[data-tabs]").forEach(function (grupo) {
-    var botones = grupo.querySelectorAll(".tabs-lista button");
-    var paneles = grupo.querySelectorAll(".tab-panel");
+    var botones = grupo.querySelectorAll(":scope > .tabs-lista button");
+    var paneles = grupo.querySelectorAll(":scope > .tab-panel");
     function mostrar(n) {
       botones.forEach(function (b, i) { b.setAttribute("aria-selected", i === n ? "true" : "false"); });
       paneles.forEach(function (p, i) { p.hidden = i !== n; });
@@ -209,4 +209,59 @@
       a.hidden = true;
     }
   });
+
+  /* ---- 8) BOTÓN FLOTANTE DE REDES SOCIALES ---- */
+  var redesFlotantes = window.REDES_FLOTANTES || {};
+  var elementosRedes = [
+    ["whatsapp", "WhatsApp", "img/redes/minimal/whatsapp.svg"],
+    ["facebook", "Facebook", "img/redes/minimal/facebook.svg"],
+    ["telefono", "Teléfono", "img/redes/minimal/telefono.svg"],
+    ["gmail", "Gmail", "img/redes/minimal/gmail.svg"]
+  ];
+  var flotante = document.createElement("div");
+  flotante.className = "flotante-redes";
+  var listaFlotante = document.createElement("ul");
+  listaFlotante.className = "flotante-lista";
+  listaFlotante.id = "redes-flotantes";
+  elementosRedes.forEach(function (item) {
+    var url = redesFlotantes[item[0]];
+    if (!url) return;
+    var li = document.createElement("li");
+    var enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.className = "red-social-flotante";
+    enlace.setAttribute("aria-label", item[1]);
+    if (url === "#") {
+      enlace.addEventListener("click", function (evento) { evento.preventDefault(); });
+    } else if (/^https?:\/\//i.test(url)) {
+      enlace.target = "_blank";
+      enlace.rel = "noopener";
+    }
+    var icono = document.createElement("img");
+    icono.className = "icono-blanco";
+    icono.src = item[2];
+    icono.alt = "";
+    enlace.appendChild(icono);
+    li.appendChild(enlace);
+    listaFlotante.appendChild(li);
+  });
+  var botonFlotante = document.createElement("button");
+  botonFlotante.type = "button";
+  botonFlotante.className = "flotante-boton";
+  botonFlotante.setAttribute("aria-label", "Mostrar redes sociales");
+  botonFlotante.setAttribute("aria-expanded", "false");
+  botonFlotante.setAttribute("aria-controls", "redes-flotantes");
+  var iconoBoton = document.createElement("img");
+  iconoBoton.className = "icono-blanco";
+  iconoBoton.src = "img/redes/minimal/sociales.svg";
+  iconoBoton.alt = "";
+  botonFlotante.appendChild(iconoBoton);
+  botonFlotante.addEventListener("click", function () {
+    var abierto = flotante.classList.toggle("abierto");
+    botonFlotante.setAttribute("aria-expanded", abierto ? "true" : "false");
+    botonFlotante.setAttribute("aria-label", abierto ? "Ocultar redes sociales" : "Mostrar redes sociales");
+  });
+  flotante.appendChild(listaFlotante);
+  flotante.appendChild(botonFlotante);
+  document.body.appendChild(flotante);
 })();

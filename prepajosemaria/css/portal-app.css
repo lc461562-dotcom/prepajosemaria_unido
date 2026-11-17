@@ -48,6 +48,7 @@ body.portal { background: #EEF0F3; }   /* gris muy claro: las tarjetas blancas r
 .portal-menu-lista { display: grid; gap: 2px; }
 .portal-menu-enlace { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: var(--radio-sm); color: var(--texto-claro-2); font-size: 0.98rem; font-weight: 600; transition: background 0.2s, color 0.2s; }
 .portal-menu-enlace span { flex: 0 0 28px; color: var(--texto-claro-2); font-size: 1.4rem; line-height: 1; text-align: center; }
+.portal-menu-enlace .icono-blanco { display: block; width: 20px; height: 20px; margin: auto; }
 .portal-menu-enlace:hover { background: rgba(255, 255, 255, 0.12); color: var(--texto-claro); }
 .portal-menu-enlace.activo { background: var(--celeste); color: var(--marino); }
 .portal-menu-enlace.activo span { color: var(--marino); }

@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Plan de estudios de bachillerato de la BUAP en la Preparatoria José María Morelos y Pavón: materias por semestre, áreas de conocimiento y actividades.">
+  <meta name="description" content="Plan de estudios de bachillerato de la BUAP en la Preparatoria José María Morelos y Pavón: materias por año y semestre, áreas de conocimiento y actividades.">
   <meta name="theme-color" content="#0B2545">
   <title>Oferta educativa | Preparatoria José María Morelos y Pavón</title>
   <link rel="icon" href="img/logos/escudo.png">
-  <link rel="stylesheet" href="css/estilos.css?v=6">
+  <link rel="stylesheet" href="css/estilos.css?v=14">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -44,7 +44,7 @@
     <nav class="indice" aria-label="En esta página">
       <div class="contenedor">
         <a href="#plan">Plan de estudios</a>
-        <a href="#materias">Materias por semestre</a>
+        <a href="#materias">Materias por año</a>
         <a href="#areas">Áreas de conocimiento</a>
         <a href="#actividades">Actividades</a>
         <a href="#modelo">Modelo educativo</a>
@@ -74,127 +74,150 @@
       </div>
     </section>
 
-    <!-- MATERIAS POR SEMESTRE -->
+    <!-- MATERIAS POR AÑO -->
     <section id="materias" class="banda">
       <div class="contenedor" data-tabs>
         <div class="encabezado-seccion">
           <div>
-            <h2>Materias por semestre</h2>
-            <p class="subtitulo">Elige un semestre para consultar las asignaturas que cursarás.</p>
+            <h2>Materias por año</h2>
+            <p class="subtitulo">Elige un año y luego el semestre para consultar las asignaturas que cursarás.</p>
           </div>
         </div>
-        <div class="tabs-lista" role="tablist">
-          <button type="button">1.er semestre</button>
-          <button type="button">2.º semestre</button>
-          <button type="button">3.er semestre</button>
-          <button type="button">4.º semestre</button>
-          <button type="button">5.º semestre</button>
-          <button type="button">6.º semestre</button>
+        <div class="tabs-lista tabs-tarjetas" role="tablist">
+          <button type="button">1.er año</button>
+          <button type="button">2.º año</button>
+          <button type="button">3.er año</button>
         </div>
 
         <div class="tab-panel">
-          <div class="tabla-wrap">
-            <table class="tabla">
-              <caption class="solo-lector">1° semestre</caption>
-              <thead><tr><th>Asignatura</th><th>Clave</th></tr></thead>
-              <tbody>
-                <tr><td>Leer y Escribir para Pensarnos</td><td>BGU 1001</td></tr>
-                <tr><td>Pensamiento Aritmético</td><td>BGU 1002</td></tr>
-                <tr><td>Ciudadanía Digital</td><td>BGU 1003</td></tr>
-                <tr><td>Invitación a la Ciencia. Naturaleza de la Materia con Lab.</td><td>BGU 1004</td></tr>
-                <tr><td>Estado, Ciudadanía y Relaciones de Poder</td><td>BGU 1005</td></tr>
-                <tr><td>El Ejercicio de Filosofar y la Perspectiva Humanista</td><td>BGU 1006</td></tr>
-                <tr><td>Tutoría I</td><td>BGU 1007</td></tr>
-                <tr><td>Educación para la Salud I</td><td>BGU 1008</td></tr>
-                <tr><td>Ejercicio Físico y Deportivo I</td><td>BGU 1009</td></tr>
-                <tr><td>Teoría y Expresión del Arte</td><td>BGU 1010</td></tr>
-                <tr><td>Programa Aula Escuela Comunidad I</td><td>BGU 1011</td></tr>
-                <tr><td>Lengua Extranjera con Laboratorio I: Inglés con Laboratorio I</td><td>BGU 1101</td></tr>
-              </tbody>
-            </table>
+          <div class="tabs-anio" data-tabs>
+            <div class="tabs-lista tabs-lista-anio tabs-tarjetas tabs-tarjetas-pequenas" role="tablist" aria-label="Semestres del primer año">
+              <button type="button">1.er semestre</button>
+              <button type="button">2.º semestre</button>
+            </div>
+            <div class="tab-panel">
+              <div class="tabla-wrap">
+                <table class="tabla">
+                  <caption class="solo-lector">1° semestre</caption>
+                  <thead><tr><th>Asignatura</th><th>Clave</th></tr></thead>
+                  <tbody>
+                    <tr><td>Leer y Escribir para Pensarnos</td><td>BGU 1001</td></tr>
+                    <tr><td>Pensamiento Aritmético</td><td>BGU 1002</td></tr>
+                    <tr><td>Ciudadanía Digital</td><td>BGU 1003</td></tr>
+                    <tr><td>Invitación a la Ciencia. Naturaleza de la Materia con Lab.</td><td>BGU 1004</td></tr>
+                    <tr><td>Estado, Ciudadanía y Relaciones de Poder</td><td>BGU 1005</td></tr>
+                    <tr><td>El Ejercicio de Filosofar y la Perspectiva Humanista</td><td>BGU 1006</td></tr>
+                    <tr><td>Tutoría I</td><td>BGU 1007</td></tr>
+                    <tr><td>Educación para la Salud I</td><td>BGU 1008</td></tr>
+                    <tr><td>Ejercicio Físico y Deportivo I</td><td>BGU 1009</td></tr>
+                    <tr><td>Teoría y Expresión del Arte</td><td>BGU 1010</td></tr>
+                    <tr><td>Programa Aula Escuela Comunidad I</td><td>BGU 1011</td></tr>
+                    <tr><td>Lengua Extranjera con Laboratorio I: Inglés con Laboratorio I</td><td>BGU 1101</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <p class="subtitulo">Las asignaturas de este semestre se publicarán aquí próximamente. Mientras tanto, consulta el <a href="archivos/plan-estudios.pdf" target="_blank" rel="noopener">plan de estudios oficial (PDF)</a>.</p>
+            </div>
           </div>
         </div>
+
         <div class="tab-panel">
-          <p class="subtitulo">Las asignaturas de este semestre se publicarán aquí próximamente. Mientras tanto, consulta el <a href="archivos/plan-estudios.pdf" target="_blank" rel="noopener">plan de estudios oficial (PDF)</a>.</p>
-        </div>
-        <div class="tab-panel">
-          <div class="tabla-wrap">
-            <table class="tabla">
-              <caption class="solo-lector">3° semestre</caption>
-              <thead><tr><th>Asignatura</th></tr></thead>
-              <tbody>
-                <tr><td>Geometría Analítica</td></tr>
-                <tr><td>Biología I: Del Átomo al Hombre</td></tr>
-                <tr><td>Lenguaje y Procesos de Escritura para la Investigación</td></tr>
-                <tr><td>Lengua Extranjera III</td></tr>
-                <tr><td>Manejo de Datos y Comunicaciones</td></tr>
-                <tr><td>Historia de la Identidad Mexicana</td></tr>
-                <tr><td>Psicología Educativa: Vocacional</td></tr>
-                <tr><td>Fundamentos del Arte</td></tr>
-                <tr><td>Cultura Física III</td></tr>
-                <tr><td>Emprendimiento III</td></tr>
-                <tr><td>Tutoría III</td></tr>
-              </tbody>
-            </table>
+          <div class="tabs-anio" data-tabs>
+            <div class="tabs-lista tabs-lista-anio tabs-tarjetas tabs-tarjetas-pequenas" role="tablist" aria-label="Semestres del segundo año">
+              <button type="button">3.er semestre</button>
+              <button type="button">4.º semestre</button>
+            </div>
+            <div class="tab-panel">
+              <div class="tabla-wrap">
+                <table class="tabla">
+                  <caption class="solo-lector">3° semestre</caption>
+                  <thead><tr><th>Asignatura</th></tr></thead>
+                  <tbody>
+                    <tr><td>Geometría Analítica</td></tr>
+                    <tr><td>Biología I: Del Átomo al Hombre</td></tr>
+                    <tr><td>Lenguaje y Procesos de Escritura para la Investigación</td></tr>
+                    <tr><td>Lengua Extranjera III</td></tr>
+                    <tr><td>Manejo de Datos y Comunicaciones</td></tr>
+                    <tr><td>Historia de la Identidad Mexicana</td></tr>
+                    <tr><td>Psicología Educativa: Vocacional</td></tr>
+                    <tr><td>Fundamentos del Arte</td></tr>
+                    <tr><td>Cultura Física III</td></tr>
+                    <tr><td>Emprendimiento III</td></tr>
+                    <tr><td>Tutoría III</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <div class="tabla-wrap">
+                <table class="tabla">
+                  <caption class="solo-lector">4° semestre</caption>
+                  <thead><tr><th>Asignatura</th></tr></thead>
+                  <tbody>
+                    <tr><td>Funciones</td></tr>
+                    <tr><td>Biología II: Del Hombre a la Biosfera</td></tr>
+                    <tr><td>Lenguaje y Difusión para la Investigación</td></tr>
+                    <tr><td>Lengua Extranjera IV</td></tr>
+                    <tr><td>Entornos del Desarrollo a Través de Tecnologías Digitales</td></tr>
+                    <tr><td>Historia de la Sociedad Mexicana</td></tr>
+                    <tr><td>Psicología Educativa: Profesiográfica</td></tr>
+                    <tr><td>Apreciación del Arte</td></tr>
+                    <tr><td>Cultura Física IV</td></tr>
+                    <tr><td>Emprendimiento IV</td></tr>
+                    <tr><td>Tutoría IV</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
+
         <div class="tab-panel">
-          <div class="tabla-wrap">
-            <table class="tabla">
-              <caption class="solo-lector">4° semestre</caption>
-              <thead><tr><th>Asignatura</th></tr></thead>
-              <tbody>
-                <tr><td>Funciones</td></tr>
-                <tr><td>Biología II: Del Hombre a la Biosfera</td></tr>
-                <tr><td>Lenguaje y Difusión para la Investigación</td></tr>
-                <tr><td>Lengua Extranjera IV</td></tr>
-                <tr><td>Entornos del Desarrollo a Través de Tecnologías Digitales</td></tr>
-                <tr><td>Historia de la Sociedad Mexicana</td></tr>
-                <tr><td>Psicología Educativa: Profesiográfica</td></tr>
-                <tr><td>Apreciación del Arte</td></tr>
-                <tr><td>Cultura Física IV</td></tr>
-                <tr><td>Emprendimiento IV</td></tr>
-                <tr><td>Tutoría IV</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="tab-panel">
-          <div class="tabla-wrap">
-            <table class="tabla">
-              <caption class="solo-lector">5° semestre</caption>
-              <thead><tr><th>Asignatura</th></tr></thead>
-              <tbody>
-                <tr><td>Cálculo</td></tr>
-                <tr><td>Física I</td></tr>
-                <tr><td>Narrativa Literaria</td></tr>
-                <tr><td>Lengua Extranjera V</td></tr>
-                <tr><td>Innovación de Aplicaciones</td></tr>
-                <tr><td>Introducción a la Economía</td></tr>
-                <tr><td>Cultura Física V</td></tr>
-                <tr><td>Tutoría V</td></tr>
-                <tr><td>Emprendimiento V</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="tab-panel">
-          <div class="tabla-wrap">
-            <table class="tabla">
-              <caption class="solo-lector">6° semestre</caption>
-              <thead><tr><th>Asignatura</th></tr></thead>
-              <tbody>
-                <tr><td>Análisis de Eventos</td></tr>
-                <tr><td>Física II</td></tr>
-                <tr><td>Expresión Literaria</td></tr>
-                <tr><td>Lengua Extranjera VI</td></tr>
-                <tr><td>Desarrollo de Habilidades Digitales a Través de Dispositivos Autónomos</td></tr>
-                <tr><td>Problemas Socioeconómicos de México</td></tr>
-                <tr><td>Cultura Física VI</td></tr>
-                <tr><td>Tutoría VI</td></tr>
-                <tr><td>Emprendimiento VI</td></tr>
-              </tbody>
-            </table>
+          <div class="tabs-anio" data-tabs>
+            <div class="tabs-lista tabs-lista-anio tabs-tarjetas tabs-tarjetas-pequenas" role="tablist" aria-label="Semestres del tercer año">
+              <button type="button">5.º semestre</button>
+              <button type="button">6.º semestre</button>
+            </div>
+            <div class="tab-panel">
+              <div class="tabla-wrap">
+                <table class="tabla">
+                  <caption class="solo-lector">5° semestre</caption>
+                  <thead><tr><th>Asignatura</th></tr></thead>
+                  <tbody>
+                    <tr><td>Cálculo</td></tr>
+                    <tr><td>Física I</td></tr>
+                    <tr><td>Narrativa Literaria</td></tr>
+                    <tr><td>Lengua Extranjera V</td></tr>
+                    <tr><td>Innovación de Aplicaciones</td></tr>
+                    <tr><td>Introducción a la Economía</td></tr>
+                    <tr><td>Cultura Física V</td></tr>
+                    <tr><td>Tutoría V</td></tr>
+                    <tr><td>Emprendimiento V</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="tab-panel">
+              <div class="tabla-wrap">
+                <table class="tabla">
+                  <caption class="solo-lector">6° semestre</caption>
+                  <thead><tr><th>Asignatura</th></tr></thead>
+                  <tbody>
+                    <tr><td>Análisis de Eventos</td></tr>
+                    <tr><td>Física II</td></tr>
+                    <tr><td>Expresión Literaria</td></tr>
+                    <tr><td>Lengua Extranjera VI</td></tr>
+                    <tr><td>Desarrollo de Habilidades Digitales a Través de Dispositivos Autónomos</td></tr>
+                    <tr><td>Problemas Socioeconómicos de México</td></tr>
+                    <tr><td>Cultura Física VI</td></tr>
+                    <tr><td>Tutoría VI</td></tr>
+                    <tr><td>Emprendimiento VI</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -334,7 +357,7 @@
     </div>
   </footer>
 
-  <script src="js/redes.js?v=6"></script>
-  <script src="js/sitio.js?v=6"></script>
+  <script src="js/redes.js?v=7"></script>
+  <script src="js/sitio.js?v=9"></script>
 </body>
 </html>
