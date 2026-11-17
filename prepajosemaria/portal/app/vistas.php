@@ -340,14 +340,14 @@ function vista_resumen_alumno(array $ficha, array $boleta): string
     $materias = count(array_unique(array_map(static fn($fila) => (string) ($fila['materia'] ?? ''), $boleta)));
     $grupo = trim(($ficha['semestre'] ?? '') . '° ' . ($ficha['grupo'] ?? ''));
 
-    $saludo = '<section class="demo-saludo"><div><h2>¡Hola, ' . escapar((string) ($ficha['nombre'] ?? '')) . '!</h2>'
+    $saludo = '<section class="resumen-saludo"><div><h2>¡Hola, ' . escapar((string) ($ficha['nombre'] ?? '')) . '!</h2>'
         . '<p>Resumen de estudiante · Grupo ' . escapar($grupo !== '°' ? $grupo : '—') . ' · Matrícula ' . escapar((string) ($ficha['matricula'] ?? '')) . '</p></div>'
-        . '<span class="demo-circulo">' . escapar((string) ($ficha['semestre'] ?? '·')) . '</span></section>';
+        . '<span class="resumen-circulo">' . escapar((string) ($ficha['semestre'] ?? '·')) . '</span></section>';
 
-    $metricas = '<div class="demo-metricas">'
-        . '<article class="demo-metrica"><span>Promedio actual</span><strong>' . escapar($promedio) . '</strong></article>'
-        . '<article class="demo-metrica"><span>Materias con calificación</span><strong>' . escapar((string) $materias) . '</strong></article>'
-        . '<article class="demo-metrica"><span>Ciclo escolar</span><strong class="demo-metrica-periodo">' . escapar((string) ($ficha['ciclo'] ?? '—')) . '</strong></article>'
+    $metricas = '<div class="resumen-cifras">'
+        . '<article class="resumen-cifra"><span>Promedio actual</span><strong>' . escapar($promedio) . '</strong></article>'
+        . '<article class="resumen-cifra"><span>Materias con calificación</span><strong>' . escapar((string) $materias) . '</strong></article>'
+        . '<article class="resumen-cifra"><span>Ciclo escolar</span><strong class="resumen-cifra-texto">' . escapar((string) ($ficha['ciclo'] ?? '—')) . '</strong></article>'
         . '</div>';
 
     $recientes = array_slice(array_reverse($boleta), 0, 4);
@@ -358,11 +358,11 @@ function vista_resumen_alumno(array $ficha, array $boleta): string
         foreach ($recientes as $fila) {
             $valor_calificacion = (float) ($fila['calificacion'] ?? 0);
             $filas .= '<tr><td>' . escapar((string) ($fila['materia'] ?? '')) . '</td><td>' . escapar((string) ($fila['periodo'] ?? '')) . '</td>'
-                . '<td class="demo-calificacion">' . escapar(calificacion($fila['calificacion'] ?? null)) . '</td>'
-                . '<td><span class="demo-estado' . ($valor_calificacion < 6 ? ' demo-estado-riesgo' : '') . '">' . ($valor_calificacion >= 6 ? 'Acreditada' : 'En riesgo') . '</span></td></tr>';
+                . '<td class="celda-nota">' . escapar(calificacion($fila['calificacion'] ?? null)) . '</td>'
+                . '<td><span class="estado estado-ok' . ($valor_calificacion < 6 ? ' estado-riesgo' : '') . '">' . ($valor_calificacion >= 6 ? 'Acreditada' : 'En riesgo') . '</span></td></tr>';
         }
-        $tabla = '<div class="demo-tabla-scroll"><table class="demo-tabla"><thead><tr><th>Materia</th><th>Periodo</th><th>Calificación</th><th>Estado</th></tr></thead><tbody>' . $filas . '</tbody></table></div>';
+        $tabla = '<div class="tabla-scroll"><table class="tabla-panel"><thead><tr><th>Materia</th><th>Periodo</th><th>Calificación</th><th>Estado</th></tr></thead><tbody>' . $filas . '</tbody></table></div>';
     }
 
-    return $saludo . $metricas . '<section class="demo-tarjeta"><h2>Calificaciones recientes</h2>' . $tabla . '</section>';
+    return $saludo . $metricas . '<section class="panel-tarjeta"><h2>Calificaciones recientes</h2>' . $tabla . '</section>';
 }

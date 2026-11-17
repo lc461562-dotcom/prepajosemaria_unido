@@ -3,28 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Teléfono, correo, horario y ubicación de la Preparatoria José María Morelos y Pavón. Aparta tu lugar en línea.">
+  <meta name="theme-color" content="#0B2545">
   <title>Contacto | Preparatoria José María Morelos y Pavón</title>
-  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="icon" href="img/logos/escudo.png">
+  <link rel="stylesheet" href="css/estilos.css?v=6">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
-  <header class="encabezado campus-header">
+  <header class="encabezado">
     <div class="contenedor barra">
-      <a href="index.html" class="marca campus-marca" aria-label="Campus Morelos, inicio">
-        <img src="img/logos/logo-campus.png" alt="Logotipo de la Preparatoria José María Morelos y Pavón">
-        <span><strong>Campus Morelos</strong><small>campusmorelos.online</small></span>
+      <a href="index.html" class="marca" aria-label="Preparatoria José María Morelos y Pavón, inicio">
+        <img src="img/logos/escudo.png" alt="" width="52" height="52">
+        <span><strong>José María Morelos y Pavón</strong><small>Preparatoria incorporada a la BUAP</small></span>
       </a>
       <button class="menu-boton" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span></button>
-      <nav class="menu campus-menu" id="menu" aria-label="Navegación principal">
-        <a href="index.html"><img src="img/iconos/inicio.svg" alt="">Inicio</a>
-        <a href="identidad.html"><img src="img/iconos/nosotros.svg" alt="">Nosotros</a>
-        <a href="oferta-educativa.html"><img src="img/iconos/oferta-educativa.svg" alt="">Oferta educativa</a>
-        <a href="noticias.html"><img src="img/iconos/noticias.svg" alt="">Noticias</a>
-        <a href="vida-estudiantil.html"><img src="img/iconos/vida-estudiantil.svg" alt="">Galería</a>
-        <a href="aspirantes.html"><img src="img/iconos/aspirantes.svg" alt="">Aspirantes</a>
-        <a href="contacto.html" class="activo" aria-current="page"><img src="img/iconos/contacto.svg" alt="">Contacto</a>
-        <a href="portal/"><img src="img/iconos/usuario.svg" alt="">Control escolar</a>
+      <nav class="menu" id="menu" aria-label="Navegación principal">
+        <a href="index.html"><img class="icono-blanco" src="img/iconos/inicio.svg" alt="">Inicio</a>
+        <a href="identidad.html"><img class="icono-blanco" src="img/iconos/nosotros.svg" alt="">Nosotros</a>
+        <a href="oferta-educativa.html"><img class="icono-blanco" src="img/iconos/oferta-educativa.svg" alt="">Oferta educativa</a>
+        <a href="noticias.html"><img class="icono-blanco" src="img/iconos/noticias.svg" alt="">Noticias</a>
+        <a href="vida-estudiantil.html"><img class="icono-blanco" src="img/iconos/vida-estudiantil.svg" alt="">Galería</a>
+        <a href="aspirantes.html"><img class="icono-blanco" src="img/iconos/aspirantes.svg" alt="">Aspirantes</a>
+        <a href="contacto.html" class="activo" aria-current="page"><img class="icono-blanco" src="img/iconos/contacto.svg" alt="">Contacto</a>
+        <a href="portal/" class="menu-portal"><img src="img/iconos/usuario.svg" alt="">Control escolar</a>
       </nav>
     </div>
   </header>
@@ -34,7 +37,7 @@
       <img src="img/portada/estudiantes-balcon.jpeg" alt="" style="object-position:center 42%;">
       <div class="contenedor">
         <h1>Contacto</h1>
-        <p>Informes, dudas y registro de aspirantes en un solo lugar. Escríbenos y con gusto te atendemos.</p>
+        <p>Informes, dudas y registro de aspirantes en un solo lugar.</p>
       </div>
     </section>
 
@@ -51,65 +54,80 @@
       <div class="contenedor dos-col">
         <div class="texto-bloque">
           <h2>Estamos para ayudarte</h2>
-          <p>Si tienes dudas sobre la oferta educativa, el proceso de admisión, los costos o los horarios, comunícate con nosotros por teléfono o correo electrónico. También puedes visitarnos en nuestras instalaciones.</p>
-          <ul class="lista-check">
-            <li><strong>Teléfono:</strong> <a href="tel:+522336882057">233 688 2057</a></li>
-            <li><strong>Correo:</strong> <a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a></li>
-            <li><strong>Horario de atención:</strong> lunes a viernes, 8:00 a 15:00 h</li>
-            <li><strong>Dirección:</strong> Tlatlauquitepec, Puebla, México</li>
+          <p>Llámanos, escríbenos o visítanos. Con gusto te explicamos la oferta educativa, el proceso de admisión, los costos y los horarios.</p>
+          <ul class="datos-contacto">
+            <li><span class="icono-caja"><img class="icono" src="img/iconos/telefono.svg" alt=""></span><div><span>Teléfono</span><a href="tel:+522336882057">233 688 2057</a></div></li>
+            <li><span class="icono-caja"><img class="icono" src="img/iconos/correo.svg" alt=""></span><div><span>Correo electrónico</span><a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a></div></li>
+            <li><span class="icono-caja"><img class="icono" src="img/iconos/reloj.svg" alt=""></span><div><span>Horario de atención</span><strong>Lunes a viernes, 8:00 a 15:00 h</strong></div></li>
+            <li><span class="icono-caja"><img class="icono" src="img/iconos/ubicacion.svg" alt=""></span><div><span>Dirección</span><strong>Tlatlauquitepec, Puebla, México</strong></div></li>
           </ul>
           <a href="#apartar-lugar" class="boton">Apartar mi lugar</a>
         </div>
-        <img class="foto-bloque" src="img/portada/estudiantes-balcon.jpeg" alt="Estudiantes de la preparatoria" style="object-position:center 42%;">
+        <div class="mapa">
+          <iframe src="https://www.google.com/maps?q=19.8520572,-97.4966598&amp;z=17&amp;output=embed"
+                  title="Ubicación de la Preparatoria José María Morelos y Pavón en Tlatlauquitepec"
+                  loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
       </div>
     </section>
 
     <!-- APARTAR LUGAR -->
     <section id="apartar-lugar" class="banda banda-suave">
-      <div class="contenedor contacto contacto-solicitud">
+      <div class="contenedor">
         <div class="contacto-intro">
-          <h2>¡Deja tus datos y asegura tu lugar!</h2>
-          <p>Completa el formulario con los datos del aspirante y un asesor se pondrá en contacto contigo para confirmar tu lugar y explicarte los siguientes pasos del proceso de admisión.</p>
-          <p>Si antes quieres conocer el proceso completo, consulta la sección de <a href="aspirantes.html">Aspirantes</a>.</p>
+          <h2>Deja tus datos y aparta tu lugar</h2>
+          <p>Completa el formulario con los datos del aspirante. Nos pondremos en contacto contigo para confirmar tu lugar y explicarte los siguientes pasos.</p>
+          <p>Si antes quieres conocer el proceso completo, visita la sección de <a href="aspirantes.html">Aspirantes</a>.</p>
         </div>
         <!-- IMPORTANTE: los atributos name="" son los nombres que recibe contacto.php.
              Si los cambias aquí, cámbialos también en contacto.php. -->
         <form class="form-panel" id="form-contacto" action="contacto.php" method="post">
-          <label for="nombre">Nombre del candidato</label>
-          <input type="text" id="nombre" name="nombre" placeholder="Nombre del candidato" required>
+          <div class="form-rejilla">
+            <div>
+              <label for="nombre">Nombre del aspirante</label>
+              <input type="text" id="nombre" name="nombre" autocomplete="given-name" required>
+            </div>
+            <div>
+              <label for="apellido_paterno">Apellido paterno</label>
+              <input type="text" id="apellido_paterno" name="apellido_paterno" required>
+            </div>
+            <div>
+              <label for="apellido_materno">Apellido materno (opcional)</label>
+              <input type="text" id="apellido_materno" name="apellido_materno">
+            </div>
+            <div>
+              <label for="fecha">Fecha de nacimiento</label>
+              <input type="date" id="fecha" name="fecha_nacimiento" required>
+            </div>
+            <div>
+              <label for="telefono">Teléfono (10 dígitos)</label>
+              <input type="tel" id="telefono" name="telefono" inputmode="numeric" autocomplete="tel-national" pattern="[0-9]{10}" title="Escribe 10 dígitos, sin espacios ni guiones" required>
+            </div>
+            <div>
+              <label for="correo">Correo electrónico</label>
+              <input type="email" id="correo" name="correo" autocomplete="email" required>
+            </div>
+            <div>
+              <label for="ciclo">Ciclo escolar de interés</label>
+              <select id="ciclo" name="ciclo" required>
+                <option value="" selected disabled>Elige un ciclo</option>
+                <option value="2026-2027">2026-2027</option>
+                <option value="2027-2028">2027-2028</option>
+              </select>
+            </div>
+            <div>
+              <label for="grado">Grado de interés</label>
+              <select id="grado" name="grado" required>
+                <option value="" selected disabled>Elige un grado</option>
+                <option value="1">Primer grado</option>
+                <option value="2">Segundo grado</option>
+                <option value="3">Tercer grado</option>
+              </select>
+            </div>
+          </div>
 
-          <label for="apellido_paterno">Apellido paterno</label>
-          <input type="text" id="apellido_paterno" name="apellido_paterno" placeholder="Apellido paterno" required>
-
-          <label for="apellido_materno">Apellido materno</label>
-          <input type="text" id="apellido_materno" name="apellido_materno" placeholder="Apellido materno (si lo tiene)">
-
-          <label for="telefono">Teléfono</label>
-          <input type="tel" id="telefono" name="telefono" placeholder="10 dígitos" pattern="[0-9]{10}" title="Escribe 10 dígitos, sin espacios ni guiones" required>
-
-          <label for="correo">Correo electrónico</label>
-          <input type="email" id="correo" name="correo" placeholder="Correo electrónico" required>
-
-          <label for="fecha">Fecha de nacimiento</label>
-          <input type="date" id="fecha" name="fecha_nacimiento" required>
-
-          <label for="ciclo">Ciclo escolar de interés</label>
-          <select id="ciclo" name="ciclo" required>
-            <option value="" selected disabled>Ciclo escolar de interés</option>
-            <option value="2026-2027">2026-2027</option>
-            <option value="2027-2028">2027-2028</option>
-          </select>
-
-          <label for="grado">Grado de interés</label>
-          <select id="grado" name="grado" required>
-            <option value="" selected disabled>Grado de interés</option>
-            <option value="1">Primer grado</option>
-            <option value="2">Segundo grado</option>
-            <option value="3">Tercer grado</option>
-          </select>
-
-          <label for="colegio">Colegio actual</label>
-          <input type="text" id="colegio" name="colegio" placeholder="Colegio actual" required>
+          <label for="colegio">Escuela de procedencia</label>
+          <input type="text" id="colegio" name="colegio" required>
 
           <!-- Campo trampa para robots: las personas no lo ven; si llega lleno, contacto.php lo descarta. -->
           <div class="campo-trampa" aria-hidden="true">
@@ -123,9 +141,9 @@
           </label>
 
           <!-- Aquí aparece el mensaje del script (js/sitio.js) -->
-          <p class="form-mensaje" id="mensaje-formulario" hidden></p>
+          <p class="form-mensaje" id="mensaje-formulario" role="status" hidden></p>
 
-          <button type="submit" class="boton-accion">Apartar Lugar</button>
+          <button type="submit" class="boton-accion">Apartar lugar</button>
         </form>
       </div>
     </section>
@@ -137,11 +155,11 @@
         <div class="acordeon">
           <details>
             <summary>¿Cuándo abre el proceso de inscripción?</summary>
-            <p>Las fechas se publican en la sección de Noticias y en Aspirantes. También puedes solicitar informes al 233 688 2057.</p>
+            <p>Las fechas se publican en la sección de Noticias. También puedes pedir informes al 233 688 2057.</p>
           </details>
           <details>
             <summary>¿Tiene costo el registro?</summary>
-            <p>Consulta los costos vigentes de inscripción y colegiaturas solicitando informes con nuestro equipo.</p>
+            <p>Solicita informes para conocer los costos vigentes de inscripción y colegiaturas.</p>
           </details>
           <details>
             <summary>¿Puedo inscribirme si estudié en otro estado?</summary>
@@ -149,7 +167,7 @@
           </details>
           <details>
             <summary>¿Hay becas o apoyos disponibles?</summary>
-            <p>Consulta con control escolar los apoyos y descuentos disponibles, así como los requisitos para solicitarlos.</p>
+            <p>Pregunta en control escolar por los apoyos y descuentos disponibles y los requisitos para solicitarlos.</p>
           </details>
           <details>
             <summary>¿Qué pasa si me falta algún documento?</summary>
@@ -157,7 +175,7 @@
           </details>
           <details>
             <summary>¿Puedo visitar la escuela antes de inscribirme?</summary>
-            <p>Claro. Escríbenos o llámanos para agendar un recorrido por las instalaciones.</p>
+            <p>Claro. Escríbenos o llámanos para acordar tu visita.</p>
           </details>
         </div>
       </div>
@@ -166,41 +184,52 @@
   </main>
 
   <footer class="pie">
-    <div class="contenedor">
-      <a href="index.html" class="marca">
-        <img src="img/logos/logo-campus.png" alt="Logo">
-        <span><strong>José María Morelos y Pavón</strong><small>Incorporada a la BUAP</small></span>
-      </a>
-      <div class="pie-enlaces">
-        <a href="contacto.html">Contacto</a>
-        <a href="archivos/avisoLegal.pdf" target="_blank">Aviso legal</a>
-        <a href="archivos/politicaPrivacidad.pdf" target="_blank">Aviso de privacidad</a>
-        <a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a>
-        <a href="tel:+522336882057">233 688 2057</a>
-        <!-- Redes sociales: configura las URL en js/redes.js -->
-        <a href="#" class="red-social" data-red="facebook" aria-label="Facebook"><img src="img/redes/facebook.svg" alt="Facebook"></a>
-        <a href="#" class="red-social" data-red="gmail" aria-label="Gmail"><img src="img/redes/google-gmail-svgrepo-com.svg" alt="Gmail"></a>
-        <a href="#" class="red-social" data-red="whatsapp" aria-label="WhatsApp"><img src="img/redes/whatsapp.svg" alt="WhatsApp"></a>
+    <div class="contenedor pie-columnas">
+      <div>
+        <a href="index.html" class="marca">
+          <img src="img/logos/escudo.png" alt="" width="52" height="52">
+          <span><strong>José María Morelos y Pavón</strong><small>Preparatoria incorporada a la BUAP</small></span>
+        </a>
+        <p>Formamos jóvenes de Tlatlauquitepec y la región desde 1985.</p>
+        <!-- Redes sociales: escribe las direcciones en js/redes.js. Si una está vacía, su icono no se muestra. -->
+        <div class="pie-redes">
+          <a href="#" class="red-social" data-red="facebook" aria-label="Facebook de la preparatoria"><img class="icono-blanco" src="img/redes/facebook.svg" alt=""></a>
+          <a href="#" class="red-social" data-red="whatsapp" aria-label="WhatsApp de la preparatoria"><img class="icono-blanco" src="img/redes/whatsapp.svg" alt=""></a>
+        </div>
+      </div>
+      <nav aria-label="Secciones del sitio">
+        <h2>Secciones</h2>
+        <ul>
+          <li><a href="identidad.html">Nosotros</a></li>
+          <li><a href="oferta-educativa.html">Oferta educativa</a></li>
+          <li><a href="noticias.html">Noticias</a></li>
+          <li><a href="vida-estudiantil.html">Galería</a></li>
+          <li><a href="aspirantes.html">Aspirantes</a></li>
+          <li><a href="portal/">Control escolar</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Contacto</h2>
+        <ul>
+          <li><a href="tel:+522336882057">233 688 2057</a></li>
+          <li><a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a></li>
+          <li>Tlatlauquitepec, Puebla, México</li>
+          <li>Lunes a viernes, 8:00 a 15:00 h</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pie-legal">
+      <div class="contenedor">
+        <span>© 2026 Preparatoria José María Morelos y Pavón · Clave BUAP 8103</span>
+        <nav aria-label="Avisos legales">
+          <a href="archivos/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a>
+          <a href="archivos/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a>
+        </nav>
       </div>
     </div>
   </footer>
 
-  <script src="js/redes.js"></script>
-  <script src="js/sitio.js"></script>
-
-  <details class="navegacion-flotante">
-    <summary aria-label="Abrir navegación entre apartados públicos">
-      <span>Explorar apartados</span><span class="navegacion-flotante-icono" aria-hidden="true"></span>
-    </summary>
-    <nav class="navegacion-flotante-menu" aria-label="Apartados públicos">
-        <a href="index.html"><img src="img/iconos/inicio.svg" alt="" aria-hidden="true">Inicio</a>
-        <a href="identidad.html"><img src="img/iconos/nosotros.svg" alt="" aria-hidden="true">Nosotros</a>
-        <a href="oferta-educativa.html"><img src="img/iconos/oferta-educativa.svg" alt="" aria-hidden="true">Oferta educativa</a>
-        <a href="noticias.html"><img src="img/iconos/noticias.svg" alt="" aria-hidden="true">Noticias</a>
-        <a href="vida-estudiantil.html"><img src="img/iconos/vida-estudiantil.svg" alt="" aria-hidden="true">Galería</a>
-        <a href="aspirantes.html"><img src="img/iconos/aspirantes.svg" alt="" aria-hidden="true">Aspirantes</a>
-        <a href="contacto.html" aria-current="page"><img src="img/iconos/contacto.svg" alt="" aria-hidden="true">Contacto</a>
-    </nav>
-  </details>
+  <script src="js/redes.js?v=6"></script>
+  <script src="js/sitio.js?v=6"></script>
 </body>
 </html>

@@ -3,57 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Preparatoria José María Morelos y Pavón, incorporada a la BUAP, en Tlatlauquitepec, Puebla. Conoce la escuela, el plan de estudios y el proceso de admisión.">
+  <meta name="theme-color" content="#0B2545">
   <title>Inicio | Preparatoria José María Morelos y Pavón</title>
-  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="icon" href="img/logos/escudo.png">
+  <link rel="stylesheet" href="css/estilos.css?v=6">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
-  <header class="encabezado campus-header">
+  <header class="encabezado">
     <div class="contenedor barra">
-      <a href="index.html" class="marca campus-marca" aria-label="Campus Morelos, inicio">
-        <img src="img/logos/logo-campus.png" alt="Logotipo de la Preparatoria José María Morelos y Pavón">
-        <span><strong>Campus Morelos</strong><small>campusmorelos.online</small></span>
+      <a href="index.html" class="marca" aria-label="Preparatoria José María Morelos y Pavón, inicio">
+        <img src="img/logos/escudo.png" alt="" width="52" height="52">
+        <span><strong>José María Morelos y Pavón</strong><small>Preparatoria incorporada a la BUAP</small></span>
       </a>
       <button class="menu-boton" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span></button>
-      <nav class="menu campus-menu" id="menu" aria-label="Navegación principal">
-        <a href="index.html" class="activo" aria-current="page"><img src="img/iconos/inicio.svg" alt="">Inicio</a>
-        <a href="identidad.html"><img src="img/iconos/nosotros.svg" alt="">Nosotros</a>
-        <a href="oferta-educativa.html"><img src="img/iconos/oferta-educativa.svg" alt="">Oferta educativa</a>
-        <a href="noticias.html"><img src="img/iconos/noticias.svg" alt="">Noticias</a>
-        <a href="vida-estudiantil.html"><img src="img/iconos/vida-estudiantil.svg" alt="">Galería</a>
-        <a href="aspirantes.html"><img src="img/iconos/aspirantes.svg" alt="">Aspirantes</a>
-        <a href="contacto.html"><img src="img/iconos/contacto.svg" alt="">Contacto</a>
-        <a href="portal/"><img src="img/iconos/usuario.svg" alt="">Control escolar</a>
+      <nav class="menu" id="menu" aria-label="Navegación principal">
+        <a href="index.html" class="activo" aria-current="page"><img class="icono-blanco" src="img/iconos/inicio.svg" alt="">Inicio</a>
+        <a href="identidad.html"><img class="icono-blanco" src="img/iconos/nosotros.svg" alt="">Nosotros</a>
+        <a href="oferta-educativa.html"><img class="icono-blanco" src="img/iconos/oferta-educativa.svg" alt="">Oferta educativa</a>
+        <a href="noticias.html"><img class="icono-blanco" src="img/iconos/noticias.svg" alt="">Noticias</a>
+        <a href="vida-estudiantil.html"><img class="icono-blanco" src="img/iconos/vida-estudiantil.svg" alt="">Galería</a>
+        <a href="aspirantes.html"><img class="icono-blanco" src="img/iconos/aspirantes.svg" alt="">Aspirantes</a>
+        <a href="contacto.html"><img class="icono-blanco" src="img/iconos/contacto.svg" alt="">Contacto</a>
+        <a href="portal/" class="menu-portal"><img src="img/iconos/usuario.svg" alt="">Control escolar</a>
       </nav>
     </div>
   </header>
 
   <main>
     <!-- PORTADA CON CARRUSEL: cada .portada-slide es una diapositiva. Cambia la foto en <img src>. -->
-    <section class="portada" data-portada data-auto="5000" aria-roledescription="carrusel" aria-label="Portada">
+    <section class="portada" data-portada data-auto="6000" aria-roledescription="carrusel" aria-label="Portada">
       <div class="portada-slide activo">
         <img src="img/portada/inicio.jpeg" alt="">
         <div class="contenedor portada-texto">
+          <span class="sobretitulo">Preparatoria incorporada a la BUAP</span>
           <h1>José María Morelos y Pavón</h1>
-          <p><strong>Formación, valores y futuro.</strong> Más que una preparatoria, una comunidad que impulsa tus sueños.</p>
-          <a href="identidad.html" class="boton">Conoce nuestra escuela</a>
+          <p>Más de 40 años formando a los jóvenes de Tlatlauquitepec con valores y preparación para la universidad.</p>
+          <a href="identidad.html" class="boton-accion">Conoce nuestra escuela</a>
         </div>
       </div>
       <div class="portada-slide">
         <img src="img/eventos/foto-grupal.jpeg" alt="" style="object-position:center 60%;">
         <div class="contenedor portada-texto">
-          <h2>Una comunidad que se vive</h2>
-          <p>Deporte, cultura, proyectos y convivencias que van más allá del aula.</p>
-          <a href="vida-estudiantil.html" class="boton">Ver vida estudiantil</a>
+          <span class="sobretitulo">Vida estudiantil</span>
+          <h2>Aquí todos nos conocemos</h2>
+          <p>Grupos pequeños, maestros cercanos y actividades que van más allá del salón de clases.</p>
+          <a href="vida-estudiantil.html" class="boton-accion">Ver la galería</a>
         </div>
       </div>
       <div class="portada-slide">
         <img src="img/eventos/graduacion.jpeg" alt="" style="object-position:center 70%;">
         <div class="contenedor portada-texto">
+          <span class="sobretitulo">Admisión</span>
           <h2>Tu lugar te está esperando</h2>
-          <p>Conoce los requisitos, las fechas y aparta tu lugar en nuestra preparatoria.</p>
-          <a href="aspirantes.html" class="boton">Soy aspirante</a>
+          <p>Revisa los requisitos, reúne tus documentos y aparta tu lugar en línea.</p>
+          <a href="aspirantes.html" class="boton-accion">Soy aspirante</a>
         </div>
       </div>
       <div class="portada-controles">
@@ -65,58 +71,60 @@
       </div>
     </section>
 
-    <!-- INTRODUCCIÓN A LA ESCUELA -->
+    <!-- PRESENTACIÓN -->
     <section class="banda">
       <div class="contenedor dos-col">
-        <div class="texto-bloque">
-          <h2>Una preparatoria que te acompaña a descubrir tu camino</h2>
-          <p>La Preparatoria José María Morelos y Pavón ofrece una formación académica sólida, basada en valores y orientada a preparar a cada estudiante para la universidad y para la vida.</p>
-          <p>Incorporada a la Benemérita Universidad Autónoma de Puebla, nuestra preparatoria forma personas íntegras con conocimientos de cultura general, competencias, habilidades y valores, capaces de continuar con éxito sus estudios superiores y de participar en la solución de los problemas de su entorno.</p>
+        <div class="texto-bloque justificado">
+          <span class="sobretitulo">Bienvenidos</span>
+          <h2>Una preparatoria cercana, con el respaldo de la BUAP</h2>
+          <p>Somos una preparatoria de Tlatlauquitepec, Puebla, incorporada a la Benemérita Universidad Autónoma de Puebla desde 1985. Nuestros alumnos cursan el plan de estudios de la BUAP y egresan con un certificado avalado por la universidad.</p>
+          <p>Al ser una comunidad pequeña, cada estudiante recibe atención directa de sus maestros. Buscamos que salgan preparados para la educación superior y que sean personas críticas, solidarias y comprometidas con su entorno.</p>
           <a href="identidad.html" class="boton">Conoce nuestra historia</a>
         </div>
-        <img class="foto-bloque" src="img/eventos/foto-grupal.jpeg" alt="Estudiantes de la preparatoria">
+        <div class="mosaico">
+          <img src="img/eventos/grupo-uniforme.jpeg" alt="Estudiantes de la preparatoria en el patio del plantel">
+          <img src="img/portada/estudiantes-balcon.jpeg" alt="Dos alumnas en el balcón de la escuela" style="object-position:center 55%;">
+          <img src="img/eventos/musica-guitarra.jpeg" alt="Alumnos tocando guitarra en el salón">
+        </div>
       </div>
     </section>
 
-    <section class="banda-incorporacion" aria-label="Escuelas incorporadas a la BUAP">
-      <img src="img/portada/banner-incorporacion.png" alt="Escuelas incorporadas a la BUAP. José María Morelos y Pavón">
-    </section>
-
-    <!-- ACCESOS A IDENTIDAD Y OFERTA EDUCATIVA -->
-    <section class="banda">
+    <section class="franja-buap" aria-label="Escuela incorporada a la BUAP">
       <div class="contenedor">
-        <div class="encabezado-seccion"><h2>Descubre la preparatoria</h2></div>
-        <ul class="filas">
-          <li>
-            <h3>Identidad institucional</h3>
-            <p>Historia, misión, visión, valores y filosofía educativa. Conoce quiénes somos y hacia dónde vamos.</p>
-            <span class="ir" aria-hidden="true">→</span>
-            <a class="enlace-fila" href="identidad.html" aria-label="Identidad institucional"></a>
-          </li>
-          <li>
-            <h3>Oferta educativa</h3>
-            <p>Plan de estudios, materias por semestre, programas académicos, actividades complementarias y modelo educativo.</p>
-            <span class="ir" aria-hidden="true">→</span>
-            <a class="enlace-fila" href="oferta-educativa.html" aria-label="Oferta educativa"></a>
-          </li>
-        </ul>
+        <img src="img/logos/incorporadas-buap.png" alt="Escuelas Incorporadas BUAP" width="210" height="135">
+        <div>
+          <strong>Escuela incorporada a la BUAP</strong>
+          <span>Clave BUAP 8103 · Clave SEP 21PBH0126L</span>
+        </div>
       </div>
     </section>
 
     <!-- POR QUÉ ELEGIRNOS -->
-    <section class="banda banda-suave">
+    <section class="banda">
       <div class="contenedor">
         <div class="encabezado-seccion">
           <div>
             <h2>¿Por qué elegirnos?</h2>
-            <p class="subtitulo">Cuatro razones por las que las familias confían en nuestra preparatoria.</p>
+            <p class="subtitulo">Cuatro razones por las que las familias de la región confían en nosotros.</p>
           </div>
         </div>
-        <ul class="ideas ideas-4 ideas-columnas ideas-iconos-encabezado">
-          <li><div><h3 class="icono-titulo"><img src="img/iconos/ability_9587476.svg" alt="">Excelencia académica</h3><p>Programas actualizados y seguimiento cercano al aprendizaje de cada estudiante.</p></div></li>
-          <li><div><h3 class="icono-titulo"><img src="img/iconos/responsibility_9746103.svg" alt="">Formación en valores</h3><p>Respeto, responsabilidad y compromiso como base de la convivencia diaria.</p></div></li>
-          <li><div><h3 class="icono-titulo"><img src="img/iconos/images (1).svg" alt="">Docentes comprometidos</h3><p>Un equipo con experiencia que acompaña y orienta a los alumnos.</p></div></li>
-          <li><div><h3 class="icono-titulo"><img src="img/iconos/trofeo.svg" alt="">Vida estudiantil activa</h3><p>Deporte, cultura, proyectos y concursos para desarrollar tu talento.</p></div></li>
+        <ul class="tarjetas de-4">
+          <li><span class="icono-caja"><img class="icono" src="img/iconos/excelencia.svg" alt=""></span><h3>Estudios con validez BUAP</h3><p>Plan de estudios y certificado avalados por la universidad.</p></li>
+          <li><span class="icono-caja"><img class="icono" src="img/iconos/docentes.svg" alt=""></span><h3>Atención cercana</h3><p>Grupos pequeños donde los maestros conocen a cada alumno.</p></li>
+          <li><span class="icono-caja"><img class="icono" src="img/iconos/valores.svg" alt=""></span><h3>Formación en valores</h3><p>Respeto, responsabilidad y solidaridad en la convivencia diaria.</p></li>
+          <li><span class="icono-caja"><img class="icono" src="img/iconos/trofeo.svg" alt=""></span><h3>Vida estudiantil activa</h3><p>Música, danza, desfiles y tradiciones durante todo el ciclo.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ACCESOS A LAS SECCIONES PRINCIPALES -->
+    <section class="banda banda-suave">
+      <div class="contenedor">
+        <div class="encabezado-seccion"><h2>Descubre la preparatoria</h2></div>
+        <ul class="tarjetas">
+          <li><span class="icono-caja"><img class="icono" src="img/iconos/nosotros.svg" alt=""></span><h3>Nosotros</h3><p>Historia, misión, visión, valores y objetivos de la escuela.</p><a class="enlace-flecha cubre" href="identidad.html">Conocer la escuela</a></li>
+          <li><span class="icono-caja"><img class="icono" src="img/iconos/oferta-educativa.svg" alt=""></span><h3>Oferta educativa</h3><p>Plan de estudios de la BUAP y materias de cada semestre.</p><a class="enlace-flecha cubre" href="oferta-educativa.html">Ver el plan de estudios</a></li>
+          <li><span class="icono-caja"><img class="icono" src="img/iconos/aspirantes.svg" alt=""></span><h3>Aspirantes</h3><p>Requisitos, documentos y pasos para inscribirte.</p><a class="enlace-flecha cubre" href="aspirantes.html">Iniciar mi admisión</a></li>
         </ul>
       </div>
     </section>
@@ -127,11 +135,11 @@
         <h2>Vida estudiantil</h2>
         <a class="enlace-flecha" href="vida-estudiantil.html">Ver galería completa</a>
       </div>
-      <div class="carrusel" data-carrusel data-auto="3000">
+      <div class="carrusel" data-carrusel data-auto="4000">
         <div class="carrusel-pista">
-          <figure class="diap-foto"><img src="img/eventos/musica-guitarra.jpeg" alt="Talleres de música"><figcaption>Talleres de música</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/baile.jpeg" alt="Danza y festivales"><figcaption>Danza y festivales</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/convivencia.jpeg" alt="Convivencias"><figcaption>Convivencias</figcaption></figure>
+          <figure class="diap-foto"><img src="img/eventos/musica-guitarra.jpeg" alt="Música"><figcaption>Música</figcaption></figure>
+          <figure class="diap-foto"><img src="img/eventos/baile.jpeg" alt="Poesía, danza y música"><figcaption>Poesía, danza y música</figcaption></figure>
+          <figure class="diap-foto"><img src="img/eventos/danza-folklorica.jpeg" alt="Danza folklórica"><figcaption>Danza folklórica</figcaption></figure>
           <figure class="diap-foto"><img src="img/eventos/practica-rcp.jpeg" alt="Primeros auxilios"><figcaption>Primeros auxilios</figcaption></figure>
           <figure class="diap-foto"><img src="img/eventos/honores-civicos.jpeg" alt="Ceremonias cívicas"><figcaption>Ceremonias cívicas</figcaption></figure>
           <figure class="diap-foto"><img src="img/eventos/graduacion.jpeg" alt="Graduaciones"><figcaption>Graduaciones</figcaption></figure>
@@ -150,22 +158,36 @@
       <div class="carrusel" data-carrusel>
         <div class="carrusel-pista">
           <article class="diap-noticia">
-            <img src="img/eventos/posada-navidena.jpeg" alt="Posada navideña" loading="lazy">
-            <span class="categoria">Comunidad</span><time>Ciclo 2026-2027</time>
-            <h3>Posada navideña</h3>
-            <p>Convivio de fin de año con alumnos, docentes y familias.</p>
+            <img src="img/eventos/posada-navidena.jpeg" alt="" loading="lazy">
+            <div>
+              <span class="categoria">Comunidad</span>
+              <h3>Posada navideña</h3>
+              <p>Convivio de fin de año con alumnos, docentes y familias.</p>
+            </div>
           </article>
           <article class="diap-noticia">
-            <img src="img/eventos/dia-de-muertos.jpeg" alt="Festival de Día de muertos" loading="lazy">
-            <span class="categoria">Evento</span><time>Ciclo 2026-2027</time>
-            <h3>Festival de Día de muertos</h3>
-            <p>Nuestros alumnos presentaron catrinas, altares y tradiciones de la región.</p>
+            <img src="img/eventos/dia-de-muertos.jpeg" alt="" loading="lazy">
+            <div>
+              <span class="categoria">Tradiciones</span>
+              <h3>Festival de Día de Muertos</h3>
+              <p>Nuestros alumnos presentaron catrinas, altares y tradiciones de la región.</p>
+            </div>
           </article>
           <article class="diap-noticia">
-            <img src="img/eventos/desfile-independencia.jpeg" alt="Desfile del 16 de septiembre" loading="lazy" style="object-position:center 30%;">
-            <span class="categoria">Comunidad</span><time>Ciclo 2026-2027</time>
-            <h3>Desfile del 16 de septiembre</h3>
-            <p>La preparatoria participó en el desfile conmemorativo del municipio.</p>
+            <img src="img/eventos/desfile-independencia.jpeg" alt="" loading="lazy" style="object-position:center 30%;">
+            <div>
+              <span class="categoria">Civismo</span>
+              <h3>Desfile del 16 de septiembre</h3>
+              <p>La preparatoria participó en el desfile conmemorativo del municipio.</p>
+            </div>
+          </article>
+          <article class="diap-noticia">
+            <img src="img/eventos/graduacion-grupal-2.jpeg" alt="" loading="lazy" style="object-position:center 30%;">
+            <div>
+              <span class="categoria">Graduación</span>
+              <h3>Ceremonia de graduación</h3>
+              <p>Despedimos a una generación más de egresados.</p>
+            </div>
           </article>
         </div>
         <button class="flecha anterior" type="button" aria-label="Anterior">‹</button>
@@ -175,34 +197,62 @@
 
     <section class="cta">
       <h2>¿Listo para ser parte de nuestra comunidad?</h2>
-      <p>Consulta los requisitos de ingreso, las fechas importantes y comienza tu proceso de admisión.</p>
-      <a href="aspirantes.html#requisitos" class="boton-accion">Conoce los requisitos de ingreso</a>
-      <a href="contacto.html" class="boton-borde">Solicitar informes</a>
+      <p>Consulta los requisitos de ingreso y comienza tu proceso de admisión.</p>
+      <div class="cta-botones">
+        <a href="aspirantes.html#requisitos" class="boton-accion">Ver requisitos de ingreso</a>
+        <a href="contacto.html" class="boton-borde">Solicitar informes</a>
+      </div>
     </section>
 
   </main>
 
   <footer class="pie">
-    <div class="contenedor">
-      <a href="index.html" class="marca">
-        <img src="img/logos/logo-campus.png" alt="Logo">
-        <span><strong>José María Morelos y Pavón</strong><small>Incorporada a la BUAP</small></span>
-      </a>
-      <div class="pie-enlaces">
-        <a href="contacto.html">Contacto</a>
-        <a href="archivos/avisoLegal.pdf" target="_blank">Aviso legal</a>
-        <a href="archivos/politicaPrivacidad.pdf" target="_blank">Aviso de privacidad</a>
-        <a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a>
-        <a href="tel:+522336882057">233 688 2057</a>
-        <!-- Redes sociales: configura las URL en js/redes.js -->
-        <a href="#" class="red-social" data-red="facebook" aria-label="Facebook"><img src="img/redes/facebook.svg" alt="Facebook"></a>
-        <a href="#" class="red-social" data-red="gmail" aria-label="Gmail"><img src="img/redes/google-gmail-svgrepo-com.svg" alt="Gmail"></a>
-        <a href="#" class="red-social" data-red="whatsapp" aria-label="WhatsApp"><img src="img/redes/whatsapp.svg" alt="WhatsApp"></a>
+    <div class="contenedor pie-columnas">
+      <div>
+        <a href="index.html" class="marca">
+          <img src="img/logos/escudo.png" alt="" width="52" height="52">
+          <span><strong>José María Morelos y Pavón</strong><small>Preparatoria incorporada a la BUAP</small></span>
+        </a>
+        <p>Formamos jóvenes de Tlatlauquitepec y la región desde 1985.</p>
+        <!-- Redes sociales: escribe las direcciones en js/redes.js. Si una está vacía, su icono no se muestra. -->
+        <div class="pie-redes">
+          <a href="#" class="red-social" data-red="facebook" aria-label="Facebook de la preparatoria"><img class="icono-blanco" src="img/redes/facebook.svg" alt=""></a>
+          <a href="#" class="red-social" data-red="whatsapp" aria-label="WhatsApp de la preparatoria"><img class="icono-blanco" src="img/redes/whatsapp.svg" alt=""></a>
+        </div>
+      </div>
+      <nav aria-label="Secciones del sitio">
+        <h2>Secciones</h2>
+        <ul>
+          <li><a href="identidad.html">Nosotros</a></li>
+          <li><a href="oferta-educativa.html">Oferta educativa</a></li>
+          <li><a href="noticias.html">Noticias</a></li>
+          <li><a href="vida-estudiantil.html">Galería</a></li>
+          <li><a href="aspirantes.html">Aspirantes</a></li>
+          <li><a href="portal/">Control escolar</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Contacto</h2>
+        <ul>
+          <li><a href="tel:+522336882057">233 688 2057</a></li>
+          <li><a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a></li>
+          <li>Tlatlauquitepec, Puebla, México</li>
+          <li>Lunes a viernes, 8:00 a 15:00 h</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pie-legal">
+      <div class="contenedor">
+        <span>© 2026 Preparatoria José María Morelos y Pavón · Clave BUAP 8103</span>
+        <nav aria-label="Avisos legales">
+          <a href="archivos/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a>
+          <a href="archivos/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a>
+        </nav>
       </div>
     </div>
   </footer>
 
-  <script src="js/redes.js"></script>
-  <script src="js/sitio.js"></script>
+  <script src="js/redes.js?v=6"></script>
+  <script src="js/sitio.js?v=6"></script>
 </body>
 </html>

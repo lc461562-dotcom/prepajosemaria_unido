@@ -221,8 +221,9 @@ transaccional y revisión de logs.
 2. Boletas en PDF y reportes.
 3. Recuperación de contraseña por correo (hoy la restablece administración).
 
-## Aspecto visual (Campus Morelos)
-El portal usa el mismo estilo que el panel de demostración del sitio:
-- `css/estilos.css`: estilos del sitio y clases `demo-*` (cabecera, menú azul, tarjetas).
-- `css/portal-app.css`: estilos de formularios, tablas, pestañas y avisos del portal con datos reales.
+## Aspecto visual
+El portal comparte la paleta y la tipografía del sitio:
+- `css/estilos.css`: variables de color (`:root`), tipografías, base y encabezado.
+- `css/portal-app.css`: todo lo propio del portal (menú, acceso, tarjetas, tablas, formularios, avisos). Incluye los ajustes para celular.
+- `portal/portal.js`: mostrar/ocultar contraseña y menú desplegable en celular.
 - `portal/app/views/layout.php` y `portal/app/nav.php`: estructura y menú de cada rol.

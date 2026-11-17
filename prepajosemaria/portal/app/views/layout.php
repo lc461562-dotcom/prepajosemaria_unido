@@ -1,6 +1,6 @@
 <?php
 /**
- * Plantilla base del portal (estilo del panel de Campus Morelos).
+ * Plantilla base del portal.
  *
  * Variables esperadas:
  *   $titulo      string
@@ -11,9 +11,10 @@
  *   $avisos      array   mensajes de una sola vista
  *
  * Para rediseñar: esta plantilla + ../css/portal-app.css + app/nav.php (menú).
+ * El portal no admite estilos ni scripts en línea (ver la cabecera CSP en bootstrap.php).
  */
 $usuario = $usuario ?? null;
-$body_class = $body_class ?? ($usuario !== null ? 'portal portal-demo-dashboard' : 'portal portal-control-escolar portal-acceso');
+$body_class = $body_class ?? ($usuario !== null ? 'portal portal-panel' : 'portal portal-acceso');
 $menu = $menu ?? [];
 $avisos = $avisos ?? [];
 $nombre_usuario = $usuario !== null
@@ -25,75 +26,81 @@ $nombre_usuario = $usuario !== null
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0E2B4A">
+  <meta name="theme-color" content="#0B2545">
   <meta name="robots" content="noindex, nofollow">
-  <title><?= escapar($titulo) ?> | Campus Morelos</title>
-  <link rel="stylesheet" href="../css/estilos.css">
-  <link rel="stylesheet" href="../css/portal-app.css">
+  <title><?= escapar($titulo) ?> | Control escolar · Preparatoria José María Morelos y Pavón</title>
+  <link rel="icon" href="../img/logos/escudo.png">
+  <link rel="stylesheet" href="../css/estilos.css?v=6">
+  <link rel="stylesheet" href="../css/portal-app.css?v=6">
+  <script src="portal.js?v=6" defer></script>
 </head>
 <body class="<?= escapar($body_class) ?>">
+  <header class="encabezado">
+    <div class="contenedor barra">
+      <a href="<?= $usuario !== null ? 'panel.php' : '../index.html' ?>" class="marca" aria-label="Preparatoria José María Morelos y Pavón">
+        <img src="../img/logos/escudo.png" alt="" width="52" height="52">
+        <span><strong>Control escolar</strong><small>Preparatoria José María Morelos y Pavón</small></span>
+      </a>
 <?php if ($usuario !== null): ?>
-  <main class="demo-contenedor">
-    <header class="demo-cabecera">
-      <div>
-        <h1><?= escapar($titulo) ?></h1>
-        <p><?= escapar($nombre_usuario) ?> · Preparatoria José María Morelos y Pavón</p>
-      </div>
-      <div class="demo-cabecera-acciones">
-        <span class="demo-etiqueta"><?= escapar(strtoupper(nombre_rol((string) $usuario['rol']))) ?></span>
+      <div class="portal-usuario">
+        <span class="portal-usuario-nombre"><?= escapar($nombre_usuario) ?></span>
+        <span class="portal-rol"><?= escapar(nombre_rol((string) $usuario['rol'])) ?></span>
         <form method="post" action="salir.php" class="form-salir">
           <?= csrf_campo() ?>
-          <button type="submit" class="demo-salir">Cerrar sesión</button>
+          <button type="submit" class="portal-salir">Cerrar sesión</button>
         </form>
       </div>
-    </header>
+<?php else: ?>
+      <a href="../index.html" class="portal-volver">← Volver al sitio</a>
+<?php endif; ?>
+    </div>
+  </header>
 
-    <div class="demo-escritorio">
-      <nav class="demo-menu" aria-label="Secciones del portal">
-        <span class="demo-menu-titulo">MI PORTAL</span>
+<?php if ($usuario !== null): ?>
+  <main class="portal-cuerpo">
+    <nav class="portal-menu" aria-label="Secciones del portal">
+      <button class="portal-menu-boton" id="portal-menu-boton" type="button" aria-expanded="false" aria-controls="portal-menu-lista">
+        <span>Menú del portal</span><span class="portal-menu-flecha" aria-hidden="true"></span>
+      </button>
+      <div class="portal-menu-lista" id="portal-menu-lista">
+        <?php $grupo_abierto = null; ?>
         <?php foreach ($menu as $clave_menu => $item): ?>
-          <a class="demo-menu-boton<?= ($seccion ?? '') === $clave_menu ? ' activo' : '' ?>"
+          <?php $grupo_item = $item[3] ?? null; ?>
+          <?php if ($grupo_item !== $grupo_abierto): ?>
+            <?php if ($grupo_abierto !== null): ?></div><?php endif; ?>
+            <?php if ($grupo_item !== null): ?><div class="portal-menu-grupo" role="group" aria-label="<?= escapar($grupo_item) ?>"><span class="portal-menu-grupo-titulo"><?= escapar($grupo_item) ?></span><?php endif; ?>
+            <?php $grupo_abierto = $grupo_item; ?>
+          <?php endif; ?>
+          <a class="portal-menu-enlace<?= ($seccion ?? '') === $clave_menu ? ' activo' : '' ?>"
              href="<?= escapar($item[1]) ?>"<?= ($seccion ?? '') === $clave_menu ? ' aria-current="page"' : '' ?>>
             <span aria-hidden="true"><?= escapar($item[2] ?? '•') ?></span><?= escapar($item[0]) ?>
           </a>
         <?php endforeach; ?>
-      </nav>
+        <?php if ($grupo_abierto !== null): ?></div><?php endif; ?>
+      </div>
+    </nav>
 
-      <section class="demo-contenido">
-        <?php foreach ($avisos as $aviso): ?>
-          <p class="aviso aviso-<?= escapar($aviso['tipo']) ?>" role="status"><?= escapar($aviso['mensaje']) ?></p>
-        <?php endforeach; ?>
-        <?= $contenido ?>
-      </section>
-    </div>
-    <p class="demo-pie">
-      <a href="../archivos/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a> ·
-      <a href="../archivos/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a> ·
-      <a href="../contacto.html">Soporte</a>
-    </p>
+    <section class="portal-contenido">
+      <h1 class="portal-titulo"><?= escapar($titulo) ?></h1>
+      <?php foreach ($avisos as $aviso): ?>
+        <p class="aviso aviso-<?= escapar($aviso['tipo']) ?>" role="status"><?= escapar($aviso['mensaje']) ?></p>
+      <?php endforeach; ?>
+      <?= $contenido ?>
+    </section>
   </main>
 <?php else: ?>
-  <header class="encabezado campus-header">
-    <div class="contenedor barra">
-      <a href="../index.html" class="marca campus-marca" aria-label="Campus Morelos, inicio">
-        <img src="../img/logos/logo-morelos.jpeg" alt="Logotipo de la Preparatoria José María Morelos y Pavón">
-        <span><strong>Campus Morelos</strong><small>Preparatoria José María Morelos y Pavón</small></span>
-      </a>
-      <a href="../index.html" class="volver">← Volver al sitio</a>
-    </div>
-  </header>
-
-  <main class="portal-main portal-acceso-main">
+  <main class="portal-acceso-main">
     <?= $contenido ?>
   </main>
+<?php endif; ?>
 
   <footer class="portal-pie">
-    <a href="../archivos/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a> ·
-    <a href="../archivos/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a> ·
-    <a href="../contacto.html">Soporte</a>
-    <span class="portal-copyright">© 2026 Preparatoria José María Morelos y Pavón</span>
+    <span>© 2026 Preparatoria José María Morelos y Pavón</span>
+    <nav aria-label="Avisos legales">
+      <a href="../archivos/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a>
+      <a href="../archivos/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a>
+      <a href="../contacto.html">Soporte</a>
+    </nav>
   </footer>
-  <script src="portal.js"></script>
-<?php endif; ?>
 </body>
 </html>

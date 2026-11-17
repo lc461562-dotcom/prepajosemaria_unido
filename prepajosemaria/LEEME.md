@@ -13,6 +13,7 @@ prepajosemaria/
 ├── contacto.php                Recibe el formulario «Apartar lugar»
 ├── css/                        estilos.css (sitio) · portal-app.css (portal)
 ├── js/                         sitio.js · redes.js (enlaces de redes sociales)
+├── fuentes/                    Tipografías del sitio (Inter y Lora)
 ├── img/                        Fotos, logos e iconos del sitio
 ├── archivos/                   PDF públicos: aviso legal, privacidad, plan de estudios
 │

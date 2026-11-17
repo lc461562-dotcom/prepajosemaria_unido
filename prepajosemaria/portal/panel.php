@@ -62,7 +62,7 @@ if ($id_alumno === null) {
 
 /* ---- Con alumno ---- */
 $ficha = datos_alumno($token, $id_alumno);
-$menu = menu_portal($rol, $rol === 'alumno' ? null : $id_alumno);
+$menu = menu_portal($rol, $rol === 'alumno' ? null : $id_alumno, trim(($ficha['nombre'] ?? '') . ' ' . ($ficha['apellidos'] ?? '')));
 
 if ($ficha === null) {
     portal_render('Alumno', 'alumnos', vista_aviso('No se encontró el expediente o no tienes permiso para verlo.'), $menu);

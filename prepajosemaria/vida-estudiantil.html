@@ -3,28 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vida estudiantil | Preparatoria José María Morelos y Pavón</title>
-  <link rel="stylesheet" href="css/estilos.css">
+  <meta name="description" content="Fotografías de la vida estudiantil en la Preparatoria José María Morelos y Pavón: música, danza, desfiles, tradiciones y graduaciones.">
+  <meta name="theme-color" content="#0B2545">
+  <title>Galería | Preparatoria José María Morelos y Pavón</title>
+  <link rel="icon" href="img/logos/escudo.png">
+  <link rel="stylesheet" href="css/estilos.css?v=6">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
-  <header class="encabezado campus-header">
+  <header class="encabezado">
     <div class="contenedor barra">
-      <a href="index.html" class="marca campus-marca" aria-label="Campus Morelos, inicio">
-        <img src="img/logos/logo-campus.png" alt="Logotipo de la Preparatoria José María Morelos y Pavón">
-        <span><strong>Campus Morelos</strong><small>campusmorelos.online</small></span>
+      <a href="index.html" class="marca" aria-label="Preparatoria José María Morelos y Pavón, inicio">
+        <img src="img/logos/escudo.png" alt="" width="52" height="52">
+        <span><strong>José María Morelos y Pavón</strong><small>Preparatoria incorporada a la BUAP</small></span>
       </a>
       <button class="menu-boton" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span></button>
-      <nav class="menu campus-menu" id="menu" aria-label="Navegación principal">
-        <a href="index.html"><img src="img/iconos/inicio.svg" alt="">Inicio</a>
-        <a href="identidad.html"><img src="img/iconos/nosotros.svg" alt="">Nosotros</a>
-        <a href="oferta-educativa.html"><img src="img/iconos/oferta-educativa.svg" alt="">Oferta educativa</a>
-        <a href="noticias.html"><img src="img/iconos/noticias.svg" alt="">Noticias</a>
-        <a href="vida-estudiantil.html" class="activo" aria-current="page"><img src="img/iconos/vida-estudiantil.svg" alt="">Galería</a>
-        <a href="aspirantes.html"><img src="img/iconos/aspirantes.svg" alt="">Aspirantes</a>
-        <a href="contacto.html"><img src="img/iconos/contacto.svg" alt="">Contacto</a>
-        <a href="portal/"><img src="img/iconos/usuario.svg" alt="">Control escolar</a>
+      <nav class="menu" id="menu" aria-label="Navegación principal">
+        <a href="index.html"><img class="icono-blanco" src="img/iconos/inicio.svg" alt="">Inicio</a>
+        <a href="identidad.html"><img class="icono-blanco" src="img/iconos/nosotros.svg" alt="">Nosotros</a>
+        <a href="oferta-educativa.html"><img class="icono-blanco" src="img/iconos/oferta-educativa.svg" alt="">Oferta educativa</a>
+        <a href="noticias.html"><img class="icono-blanco" src="img/iconos/noticias.svg" alt="">Noticias</a>
+        <a href="vida-estudiantil.html" class="activo" aria-current="page"><img class="icono-blanco" src="img/iconos/vida-estudiantil.svg" alt="">Galería</a>
+        <a href="aspirantes.html"><img class="icono-blanco" src="img/iconos/aspirantes.svg" alt="">Aspirantes</a>
+        <a href="contacto.html"><img class="icono-blanco" src="img/iconos/contacto.svg" alt="">Contacto</a>
+        <a href="portal/" class="menu-portal"><img src="img/iconos/usuario.svg" alt="">Control escolar</a>
       </nav>
     </div>
   </header>
@@ -34,7 +37,7 @@
       <img src="img/eventos/convivio.jpeg" alt="" style="object-position:center 45%;">
       <div class="contenedor">
         <h1>Vida estudiantil</h1>
-        <p>Más que una escuela, somos una gran comunidad.</p>
+        <p>Más que una escuela, somos una comunidad.</p>
       </div>
     </section>
 
@@ -42,36 +45,37 @@
       <div class="contenedor">
         <a href="#galeria">Galería</a>
         <a href="#convivencias">Convivencias</a>
-        <a href="#proyectos">Proyectos</a>
-        <a href="#concursos">Participaciones</a>
-        <a href="#cultura-deporte">Cultura y deporte</a>
+        <a href="#talleres">Talleres y actividades</a>
       </div>
     </nav>
 
-    <!-- GALERÍA: carrusel de fotos -->
+    <!-- GALERÍA: cuadrícula de fotos (.ancha = doble de ancho, .alta = doble de alto) -->
     <section id="galeria" class="banda">
-      <div class="contenedor encabezado-seccion"><h2>Galería de fotografías</h2></div>
-      <div class="carrusel" data-carrusel>
-        <div class="carrusel-pista">
-          <figure class="diap-foto"><img src="img/eventos/baile.jpeg" alt="Danza y festivales"><figcaption>Danza y festivales</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/musica-guitarra.jpeg" alt="Talleres de música"><figcaption>Talleres de música</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/convivencia.jpeg" alt="Convivencias"><figcaption>Convivencias</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/practica-rcp.jpeg" alt="Primeros auxilios"><figcaption>Primeros auxilios</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/honores-civicos.jpeg" alt="Ceremonias cívicas"><figcaption>Ceremonias cívicas</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/dia-de-muertos.jpeg" alt="Día de muertos"><figcaption>Día de muertos</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/posada-navidena.jpeg" alt="Posada navideña"><figcaption>Posada navideña</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/graduacion.jpeg" alt="Graduaciones"><figcaption>Graduaciones</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/desfile-independencia.jpeg" alt="Desfiles"><figcaption>Desfiles</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/foto-grupal.jpeg" alt="Foto grupal"><figcaption>Foto grupal</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/danza-folklorica.jpeg" alt="Danza folklórica" loading="lazy"><figcaption>Danza folklórica</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/desfile-traje-tipico.jpeg" alt="Desfile con traje típico" loading="lazy"><figcaption>Desfiles</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/banda-de-guerra.jpeg" alt="Banda de guerra" loading="lazy"><figcaption>Banda de guerra</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/catrinas-dia-de-muertos.jpeg" alt="Catrinas del Día de Muertos" loading="lazy"><figcaption>Día de muertos</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/graduacion-grupal-2.jpeg" alt="Graduación de una generación" loading="lazy"><figcaption>Graduaciones</figcaption></figure>
-          <figure class="diap-foto"><img src="img/eventos/grupo-estudiantes.jpeg" alt="Grupo de estudiantes" loading="lazy"><figcaption>Comunidad estudiantil</figcaption></figure>
+      <div class="contenedor">
+        <div class="encabezado-seccion">
+          <div>
+            <h2>Galería de fotografías</h2>
+            <p class="subtitulo">Así se vive el ciclo escolar en nuestra preparatoria.</p>
+          </div>
         </div>
-        <button class="flecha anterior" type="button" aria-label="Anterior">‹</button>
-        <button class="flecha siguiente" type="button" aria-label="Siguiente">›</button>
+        <div class="galeria">
+          <figure class="ancha"><img src="img/eventos/foto-grupal.jpeg" alt="Nuestra comunidad" loading="lazy" style="object-position:center 60%;"><figcaption>Nuestra comunidad</figcaption></figure>
+          <figure class="alta"><img src="img/eventos/desfile-traje-tipico.jpeg" alt="Desfile con traje típico" loading="lazy"><figcaption>Desfile con traje típico</figcaption></figure>
+          <figure><img src="img/eventos/musica-guitarra.jpeg" alt="Música" loading="lazy"><figcaption>Música</figcaption></figure>
+          <figure><img src="img/eventos/baile.jpeg" alt="Poesía, danza y música" loading="lazy"><figcaption>Poesía, danza y música</figcaption></figure>
+          <figure><img src="img/eventos/danza-folklorica.jpeg" alt="Danza folklórica" loading="lazy"><figcaption>Danza folklórica</figcaption></figure>
+          <figure class="alta"><img src="img/eventos/honores-civicos.jpeg" alt="Ceremonias cívicas" loading="lazy" style="object-position:center 30%;"><figcaption>Ceremonias cívicas</figcaption></figure>
+          <figure class="ancha"><img src="img/eventos/catrinas-dia-de-muertos.jpeg" alt="Día de Muertos" loading="lazy" style="object-position:center 35%;"><figcaption>Día de Muertos</figcaption></figure>
+          <figure><img src="img/eventos/practica-rcp.jpeg" alt="Primeros auxilios" loading="lazy" style="object-position:center 30%;"><figcaption>Primeros auxilios</figcaption></figure>
+          <figure class="ancha"><img src="img/eventos/banda-de-guerra.jpeg" alt="Desfile con el estandarte de la escuela" loading="lazy" style="object-position:center 40%;"><figcaption>Desfile con el estandarte de la escuela</figcaption></figure>
+          <figure><img src="img/eventos/posada-navidena.jpeg" alt="Posada navideña" loading="lazy"><figcaption>Posada navideña</figcaption></figure>
+          <figure class="alta"><img src="img/eventos/desfile-independencia.jpeg" alt="Desfile del 16 de septiembre" loading="lazy" style="object-position:center 20%;"><figcaption>Desfile del 16 de septiembre</figcaption></figure>
+          <figure><img src="img/eventos/graduacion-grupal-2.jpeg" alt="Graduación" loading="lazy" style="object-position:center 30%;"><figcaption>Graduación</figcaption></figure>
+          <figure class="ancha"><img src="img/eventos/grupo-estudiantes.jpeg" alt="Compañeros de generación" loading="lazy"><figcaption>Compañeros de generación</figcaption></figure>
+          <figure><img src="img/eventos/graduacion.jpeg" alt="Ceremonia de graduación" loading="lazy"><figcaption>Ceremonia de graduación</figcaption></figure>
+          <figure class="ancha"><img src="img/eventos/convivio.jpeg" alt="Convivencias" loading="lazy" style="object-position:center 45%;"><figcaption>Convivencias</figcaption></figure>
+          <figure><img src="img/eventos/danza-grupal.jpeg" alt="Danza y trajes típicos" loading="lazy"><figcaption>Danza y trajes típicos</figcaption></figure>
+        </div>
       </div>
     </section>
 
@@ -80,46 +84,68 @@
       <div class="contenedor dos-col">
         <div class="texto-bloque">
           <h2>Convivencias y celebraciones</h2>
-          <p>A lo largo del ciclo escolar celebramos ceremonias cívicas, festivales culturales, el Día de Muertos, la posada navideña y la graduación, actividades que fortalecen la unión de nuestra comunidad.</p>
+          <p>Durante el ciclo escolar celebramos juntos las fechas que nos unen como comunidad: alumnos, maestros y familias.</p>
           <ul class="lista-check">
-            <li>Bienvenida a nuevas generaciones.</li>
-            <li>Día de muertos y festividades tradicionales.</li>
-            <li>Posada y convivio navideño.</li>
-            <li>Día del estudiante y día del maestro.</li>
-            <li>Convivencias deportivas y culturales.</li>
+            <li>Ceremonias cívicas y honores a la bandera</li>
+            <li>Desfile del 16 de septiembre</li>
+            <li>Día de Muertos y tradiciones de la región</li>
+            <li>Posada y convivio navideño</li>
+            <li>Ceremonia de graduación</li>
           </ul>
         </div>
-        <img class="foto-bloque" src="img/eventos/posada-navidena.jpeg" alt="Convivencias y celebraciones">
+        <img class="foto-bloque" src="img/eventos/posada-navidena.jpeg" alt="Alumnos y maestros en la posada navideña">
       </div>
     </section>
 
-    <!-- PROYECTOS ESTUDIANTILES: carrusel -->
-    <section id="proyectos" class="banda">
+    <!-- TALLERES Y ACTIVIDADES: carrusel -->
+    <section id="talleres" class="banda">
       <div class="contenedor encabezado-seccion">
         <div>
-          <h2>Proyectos estudiantiles</h2>
-          <p class="subtitulo">Ideas de nuestros alumnos convertidas en proyectos reales.</p>
+          <h2>Talleres y actividades</h2>
+          <p class="subtitulo">Espacios donde nuestros alumnos descubren y comparten su talento.</p>
         </div>
       </div>
       <div class="carrusel" data-carrusel>
         <div class="carrusel-pista">
-          <article class="diap-ancha">
-            <img src="img/eventos/danza-folklorica.jpeg" alt="Muestra de danza folklórica" loading="lazy">
-            <div><span class="categoria">Cultura</span><time class="meta">Ciclo 2026-2027</time>
+          <article class="diap-noticia">
+            <img src="img/eventos/musica-guitarra.jpeg" alt="" loading="lazy">
+            <div>
+              <span class="categoria">Cultura</span>
+              <h3>Música</h3>
+              <p>Los alumnos aprenden guitarra y tocan en los eventos de la escuela.</p>
+            </div>
+          </article>
+          <article class="diap-noticia">
+            <img src="img/eventos/danza-folklorica.jpeg" alt="" loading="lazy">
+            <div>
+              <span class="categoria">Cultura</span>
               <h3>Danza folklórica</h3>
-              <p>Estudiantes participan en muestras de danza y festivales culturales.</p></div>
+              <p>Bailables regionales en festivales y muestras culturales.</p>
+            </div>
           </article>
-          <article class="diap-ancha">
-            <img src="img/eventos/practica-rcp.jpeg" alt="Taller de primeros auxilios" loading="lazy" style="object-position:center 30%;">
-            <div><span class="categoria">Proyecto</span><time class="meta">Ciclo 2026-2027</time>
-              <h3>Taller de primeros auxilios</h3>
-              <p>Alumnos practican maniobras de reanimación (RCP) para saber actuar en una emergencia.</p></div>
+          <article class="diap-noticia">
+            <img src="img/eventos/baile.jpeg" alt="" loading="lazy">
+            <div>
+              <span class="categoria">Cultura</span>
+              <h3>Poesía, danza y música</h3>
+              <p>Presentaciones artísticas preparadas por los propios estudiantes.</p>
+            </div>
           </article>
-          <article class="diap-ancha">
-            <img src="img/eventos/musica-guitarra.jpeg" alt="Taller de música" loading="lazy">
-            <div><span class="categoria">Proyecto</span><time class="meta">Ciclo 2026-2027</time>
-              <h3>Taller de música</h3>
-              <p>Estudiantes aprenden guitarra y comparten su talento con la comunidad.</p></div>
+          <article class="diap-noticia">
+            <img src="img/eventos/practica-rcp.jpeg" alt="" loading="lazy" style="object-position:center 30%;">
+            <div>
+              <span class="categoria">Salud</span>
+              <h3>Primeros auxilios</h3>
+              <p>Prácticas de RCP para saber actuar ante una emergencia.</p>
+            </div>
+          </article>
+          <article class="diap-noticia">
+            <img src="img/eventos/banda-de-guerra.jpeg" alt="" loading="lazy">
+            <div>
+              <span class="categoria">Civismo</span>
+              <h3>Desfiles cívicos</h3>
+              <p>La preparatoria representa a su comunidad en los desfiles del municipio.</p>
+            </div>
           </article>
         </div>
         <button class="flecha anterior" type="button" aria-label="Anterior">‹</button>
@@ -127,86 +153,70 @@
       </div>
     </section>
 
-    <!-- CONCURSOS Y PARTICIPACIONES -->
-    <section id="concursos" class="banda banda-suave">
-      <div class="contenedor">
-        <div class="encabezado-seccion">
-          <div>
-            <h2>Participaciones y actividades</h2>
-            <p class="subtitulo">Nuestra comunidad participa en actividades cívicas, culturales y deportivas.</p>
-          </div>
-        </div>
-        <ul class="ideas ideas-2 ideas-iconos-encabezado">
-          <li><div><h3><img src="img/iconos/world_11380458.svg" alt="">Ceremonias cívicas</h3><p>Participación de la comunidad escolar en actos cívicos y conmemorativos.</p></div></li>
-          <li><div><h3><img src="img/iconos/cumbia_11332873.svg" alt="">Muestras culturales</h3><p>Danza folklórica, música y presentaciones artísticas.</p></div></li>
-          <li><div><h3><img src="img/iconos/musical-instrument_3202858.svg" alt="">Desfiles y banda de guerra</h3><p>Representación de la preparatoria en actividades cívicas de la región.</p></div></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- CULTURA Y DEPORTE -->
-    <section id="cultura-deporte" class="banda">
-      <div class="contenedor columnas columnas-2">
-        <div>
-          <h3 class="icono-titulo cultura-encabezado-icono"><img src="img/iconos/cultura.svg" alt="">Cultura</h3>
-          <p>Espacios para expresar tu creatividad y talento artístico.</p>
-          <ul class="lista-check"><li>Música y coro</li><li>Danza folklórica y moderna</li><li>Teatro y expresión corporal</li><li>Artes plásticas y fotografía</li><li>Festival cultural anual</li></ul>
-        </div>
-    
-      </div>
-    </section>
-
     <!-- CITA -->
     <section class="banda banda-oscura">
       <div class="contenedor">
-        <p class="cita">“Aquí no solo se aprende, también se vive, se comparte y se construyen grandes momentos.”</p>
+        <p class="cita">«Aquí no solo se aprende: también se convive, se comparte y se construyen grandes momentos.»</p>
       </div>
     </section>
 
     <section class="cta">
       <h2>Sé parte de nuestra comunidad</h2>
       <p>La experiencia en la preparatoria va más allá del aula. Te esperamos.</p>
-      <a href="aspirantes.html" class="boton-accion">Quiero inscribirme</a>
+      <div class="cta-botones">
+        <a href="aspirantes.html" class="boton-accion">Quiero inscribirme</a>
+      </div>
     </section>
 
   </main>
 
   <footer class="pie">
-    <div class="contenedor">
-      <a href="index.html" class="marca">
-        <img src="img/logos/logo-campus.png" alt="Logo">
-        <span><strong>José María Morelos y Pavón</strong><small>Incorporada a la BUAP</small></span>
-      </a>
-      <div class="pie-enlaces">
-        <a href="contacto.html">Contacto</a>
-        <a href="archivos/avisoLegal.pdf" target="_blank">Aviso legal</a>
-        <a href="archivos/politicaPrivacidad.pdf" target="_blank">Aviso de privacidad</a>
-        <a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a>
-        <a href="tel:+522336882057">233 688 2057</a>
-        <!-- Redes sociales: configura las URL en js/redes.js -->
-        <a href="#" class="red-social" data-red="facebook" aria-label="Facebook"><img src="img/redes/facebook.svg" alt="Facebook"></a>
-        <a href="#" class="red-social" data-red="gmail" aria-label="Gmail"><img src="img/redes/google-gmail-svgrepo-com.svg" alt="Gmail"></a>
-        <a href="#" class="red-social" data-red="whatsapp" aria-label="WhatsApp"><img src="img/redes/whatsapp.svg" alt="WhatsApp"></a>
+    <div class="contenedor pie-columnas">
+      <div>
+        <a href="index.html" class="marca">
+          <img src="img/logos/escudo.png" alt="" width="52" height="52">
+          <span><strong>José María Morelos y Pavón</strong><small>Preparatoria incorporada a la BUAP</small></span>
+        </a>
+        <p>Formamos jóvenes de Tlatlauquitepec y la región desde 1985.</p>
+        <!-- Redes sociales: escribe las direcciones en js/redes.js. Si una está vacía, su icono no se muestra. -->
+        <div class="pie-redes">
+          <a href="#" class="red-social" data-red="facebook" aria-label="Facebook de la preparatoria"><img class="icono-blanco" src="img/redes/facebook.svg" alt=""></a>
+          <a href="#" class="red-social" data-red="whatsapp" aria-label="WhatsApp de la preparatoria"><img class="icono-blanco" src="img/redes/whatsapp.svg" alt=""></a>
+        </div>
+      </div>
+      <nav aria-label="Secciones del sitio">
+        <h2>Secciones</h2>
+        <ul>
+          <li><a href="identidad.html">Nosotros</a></li>
+          <li><a href="oferta-educativa.html">Oferta educativa</a></li>
+          <li><a href="noticias.html">Noticias</a></li>
+          <li><a href="vida-estudiantil.html">Galería</a></li>
+          <li><a href="aspirantes.html">Aspirantes</a></li>
+          <li><a href="portal/">Control escolar</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Contacto</h2>
+        <ul>
+          <li><a href="tel:+522336882057">233 688 2057</a></li>
+          <li><a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a></li>
+          <li>Tlatlauquitepec, Puebla, México</li>
+          <li>Lunes a viernes, 8:00 a 15:00 h</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pie-legal">
+      <div class="contenedor">
+        <span>© 2026 Preparatoria José María Morelos y Pavón · Clave BUAP 8103</span>
+        <nav aria-label="Avisos legales">
+          <a href="archivos/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a>
+          <a href="archivos/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a>
+        </nav>
       </div>
     </div>
   </footer>
 
-  <script src="js/redes.js"></script>
-  <script src="js/sitio.js"></script>
-
-  <details class="navegacion-flotante">
-    <summary aria-label="Abrir navegación entre apartados públicos">
-      <span>Explorar apartados</span><span class="navegacion-flotante-icono" aria-hidden="true"></span>
-    </summary>
-    <nav class="navegacion-flotante-menu" aria-label="Apartados públicos">
-        <a href="index.html"><img src="img/iconos/inicio.svg" alt="" aria-hidden="true">Inicio</a>
-        <a href="identidad.html"><img src="img/iconos/nosotros.svg" alt="" aria-hidden="true">Nosotros</a>
-        <a href="oferta-educativa.html"><img src="img/iconos/oferta-educativa.svg" alt="" aria-hidden="true">Oferta educativa</a>
-        <a href="noticias.html"><img src="img/iconos/noticias.svg" alt="" aria-hidden="true">Noticias</a>
-        <a href="vida-estudiantil.html" aria-current="page"><img src="img/iconos/vida-estudiantil.svg" alt="" aria-hidden="true">Galería</a>
-        <a href="aspirantes.html"><img src="img/iconos/aspirantes.svg" alt="" aria-hidden="true">Aspirantes</a>
-        <a href="contacto.html"><img src="img/iconos/contacto.svg" alt="" aria-hidden="true">Contacto</a>
-    </nav>
-  </details>
+  <script src="js/redes.js?v=6"></script>
+  <script src="js/sitio.js?v=6"></script>
 </body>
 </html>

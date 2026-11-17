@@ -2,7 +2,7 @@
    js/sitio.js  ·  lo cargan todas las páginas
    Contiene: 1) menú de celular  2) portada con carrusel  3) carruseles
              4) pestañas  5) índice de página  6) formulario de contacto
-             7) redes sociales  8) transición entre páginas
+             7) redes sociales
    Si algo falla aquí, el sitio sigue siendo legible (todo funciona sin JavaScript).
    ========================================================================== */
 (function () {
@@ -17,6 +17,10 @@
     botonMenu.addEventListener("click", function () {
       var abierto = menu.classList.toggle("abierto");
       botonMenu.setAttribute("aria-expanded", abierto);
+      botonMenu.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.classList.contains("abierto")) botonMenu.click();
     });
   }
 
@@ -193,8 +197,7 @@
   }
 
   /* ---- 7) REDES SOCIALES ----
-     Las URL se configuran en js/redes.js. Si una está vacía, el icono
-     se muestra pero no hace nada. */
+     Las URL se configuran en js/redes.js. Si una está vacía, su icono se oculta. */
   var redes = window.REDES || {};
   document.querySelectorAll(".red-social[data-red]").forEach(function (a) {
     var url = redes[a.getAttribute("data-red")];
@@ -203,32 +206,7 @@
       a.target = "_blank";
       a.rel = "noopener";
     } else {
-      a.removeAttribute("target");
-      a.removeAttribute("rel");
-      a.addEventListener("click", function (e) { e.preventDefault(); });
+      a.hidden = true;
     }
-  });
-
-  /* ---- 8) TRANSICIÓN ENTRE PÁGINAS ----
-     Al hacer clic en un enlace interno, el contenido se desvanece (css/estilos.css, sección 4)
-     y después se abre la otra página, que aparece con un suave fundido. */
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest("a");
-    if (!a || e.defaultPrevented || e.button !== 0) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if ((a.target && a.target !== "_self") || a.hasAttribute("download")) return;
-    var url;
-    try { url = new URL(a.href, location.href); } catch (_) { return; }
-    if (url.origin !== location.origin) return;
-    if (!/(\.html?|\/)$/.test(url.pathname)) return;      // solo páginas (no PDF ni imágenes)
-    if (url.pathname === location.pathname) return;        // enlaces a otra parte de la MISMA página
-    if (reducir) return;
-    e.preventDefault();
-    document.documentElement.classList.add("saliendo");
-    setTimeout(function () { location.href = url.href; }, 280);
-  });
-  // Si el usuario regresa con el botón "atrás", se quita el desvanecido
-  window.addEventListener("pageshow", function (e) {
-    if (e.persisted) document.documentElement.classList.remove("saliendo");
   });
 })();

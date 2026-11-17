@@ -4,13 +4,20 @@ declare(strict_types=1);
 /**
  * Menú lateral por rol.
  *
- * Cada elemento: clave => [etiqueta, url]. La clave sirve para marcar la
- * sección activa. Para rediseñar el menú solo se toca este archivo y layout.php.
+ * Cada elemento: clave => [etiqueta, url, icono, grupo]. La clave sirve para
+ * marcar la sección activa. Los elementos que llevan «grupo» se dibujan juntos
+ * en un recuadro con ese título (el expediente del alumno que está en pantalla),
+ * para que no se confundan con las opciones generales del menú.
+ * Para rediseñar el menú solo se toca este archivo y layout.php.
  *
- * @param string|null $id_alumno  Alumno en pantalla (administración y tutores).
+ * @param string|null $id_alumno      Alumno en pantalla (administración y tutores).
+ * @param string      $nombre_alumno  Nombre para el título del recuadro.
  */
-function menu_portal(string $rol, ?string $id_alumno = null): array
+function menu_portal(string $rol, ?string $id_alumno = null, string $nombre_alumno = ''): array
 {
+    // Solo administración y tutores ven el expediente como un recuadro aparte.
+    $grupo = $id_alumno !== null ? ($nombre_alumno !== '' ? 'Expediente de ' . $nombre_alumno : 'Expediente del alumno') : null;
+
     $agregar_alumno = static fn(string $url): string => $id_alumno !== null
         ? $url . (str_contains($url, '?') ? '&' : '?') . 'alumno=' . rawurlencode($id_alumno)
         : $url;
@@ -30,11 +37,11 @@ function menu_portal(string $rol, ?string $id_alumno = null): array
 
         if ($rol === 'alumno' || $id_alumno !== null) {
             $menu += [
-                'ficha'           => ['Datos generales', $agregar_alumno('panel.php?s=ficha'), '◯'],
-                'horario'         => ['Horario', $agregar_alumno('panel.php?s=horario'), '◷'],
-                'calificaciones'  => ['Calificaciones', $agregar_alumno('panel.php?s=calificaciones'), '▤'],
-                'asistencia'      => ['Asistencias', $agregar_alumno('panel.php?s=asistencia'), '✓'],
-                'kardex'          => ['Kardex', $agregar_alumno('panel.php?s=kardex'), '❖'],
+                'ficha'           => ['Datos generales', $agregar_alumno('panel.php?s=ficha'), '◯', $grupo],
+                'horario'         => ['Horario', $agregar_alumno('panel.php?s=horario'), '◷', $grupo],
+                'calificaciones'  => ['Calificaciones', $agregar_alumno('panel.php?s=calificaciones'), '▤', $grupo],
+                'asistencia'      => ['Asistencias', $agregar_alumno('panel.php?s=asistencia'), '✓', $grupo],
+                'kardex'          => ['Kardex', $agregar_alumno('panel.php?s=kardex'), '❖', $grupo],
             ];
         }
 

@@ -1,38 +1,36 @@
 <?php
 /**
- * Pantalla de acceso (diseño de Campus Morelos).
+ * Pantalla de acceso.
  *
  * Variables: $error (string), $identificador (string)
  */
 ?>
-<div class="portal-acceso-layout">
-  <form class="portal-tarjeta control-escolar-form portal-demo-form" id="formulario-acceso" method="post" action="index.php" aria-labelledby="titulo-acceso" novalidate>
-    <span class="portal-etiqueta"><span aria-hidden="true"></span> Servicios escolares</span>
-    <img class="control-escolar-icono" src="../img/iconos/usuario.svg" alt="">
-    <h2 id="titulo-acceso">Inicia sesión</h2>
+<form class="acceso-tarjeta" id="formulario-acceso" method="post" action="index.php" aria-labelledby="titulo-acceso" novalidate>
+  <img class="acceso-escudo" src="../img/logos/escudo.png" alt="" width="84" height="84">
+  <h1 id="titulo-acceso">Inicia sesión</h1>
+  <p class="acceso-subtitulo">Alumnos, tutores, docentes y administración</p>
 
-    <?php if ($error !== ''): ?>
-      <p class="portal-error" role="alert"><?= escapar($error) ?></p>
-    <?php endif; ?>
+  <?php if ($error !== ''): ?>
+    <p class="aviso aviso-error" role="alert"><?= escapar($error) ?></p>
+  <?php endif; ?>
 
-    <label for="identificador">Usuario o matrícula</label>
-    <input type="text" id="identificador" name="identificador" autocomplete="username"
-           spellcheck="false" autocapitalize="none" maxlength="120" required
-           placeholder="Ej. 26-0101 o tu correo" value="<?= escapar($identificador) ?>" autofocus>
+  <label for="identificador">Usuario o matrícula</label>
+  <input type="text" id="identificador" name="identificador" autocomplete="username"
+         spellcheck="false" autocapitalize="none" maxlength="120" required
+         placeholder="Ej. 26-0101 o tu correo" value="<?= escapar($identificador) ?>" autofocus>
 
-    <label for="clave">Contraseña</label>
-    <div class="portal-clave-wrap">
-      <input type="password" id="clave" name="clave" autocomplete="current-password" maxlength="200" required>
-      <button class="portal-mostrar-clave" id="mostrar-clave" type="button" aria-controls="clave" aria-pressed="false">Mostrar</button>
-    </div>
+  <label for="clave">Contraseña</label>
+  <div class="acceso-clave">
+    <input type="password" id="clave" name="clave" autocomplete="current-password" maxlength="200" required>
+    <button class="acceso-mostrar" id="mostrar-clave" type="button" aria-controls="clave" aria-pressed="false">Mostrar</button>
+  </div>
 
-    <?= csrf_campo() ?>
+  <?= csrf_campo() ?>
 
-    <button type="submit" class="boton">Entrar al portal <span aria-hidden="true">→</span></button>
+  <button type="submit" class="boton">Entrar al portal</button>
 
-    <p class="portal-demo-aviso">
-      ¿Olvidaste tu contraseña o no tienes cuenta?
-      <a href="../contacto.html">Solicítala en Control escolar</a>.
-    </p>
-  </form>
-</div>
+  <p class="acceso-ayuda">
+    ¿Olvidaste tu contraseña o no tienes cuenta?
+    <a href="../contacto.html">Solicítala en Control escolar</a>.
+  </p>
+</form>

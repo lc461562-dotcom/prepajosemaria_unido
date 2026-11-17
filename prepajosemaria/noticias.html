@@ -3,28 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Avisos, eventos y fechas de admisión de la Preparatoria José María Morelos y Pavón.">
+  <meta name="theme-color" content="#0B2545">
   <title>Noticias | Preparatoria José María Morelos y Pavón</title>
-  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="icon" href="img/logos/escudo.png">
+  <link rel="stylesheet" href="css/estilos.css?v=6">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
-  <header class="encabezado campus-header">
+  <header class="encabezado">
     <div class="contenedor barra">
-      <a href="index.html" class="marca campus-marca" aria-label="Campus Morelos, inicio">
-        <img src="img/logos/logo-campus.png" alt="Logotipo de la Preparatoria José María Morelos y Pavón">
-        <span><strong>Campus Morelos</strong><small>campusmorelos.online</small></span>
+      <a href="index.html" class="marca" aria-label="Preparatoria José María Morelos y Pavón, inicio">
+        <img src="img/logos/escudo.png" alt="" width="52" height="52">
+        <span><strong>José María Morelos y Pavón</strong><small>Preparatoria incorporada a la BUAP</small></span>
       </a>
       <button class="menu-boton" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span></button>
-      <nav class="menu campus-menu" id="menu" aria-label="Navegación principal">
-        <a href="index.html"><img src="img/iconos/inicio.svg" alt="">Inicio</a>
-        <a href="identidad.html"><img src="img/iconos/nosotros.svg" alt="">Nosotros</a>
-        <a href="oferta-educativa.html"><img src="img/iconos/oferta-educativa.svg" alt="">Oferta educativa</a>
-        <a href="noticias.html" class="activo" aria-current="page"><img src="img/iconos/noticias.svg" alt="">Noticias</a>
-        <a href="vida-estudiantil.html"><img src="img/iconos/vida-estudiantil.svg" alt="">Galería</a>
-        <a href="aspirantes.html"><img src="img/iconos/aspirantes.svg" alt="">Aspirantes</a>
-        <a href="contacto.html"><img src="img/iconos/contacto.svg" alt="">Contacto</a>
-        <a href="portal/"><img src="img/iconos/usuario.svg" alt="">Control escolar</a>
+      <nav class="menu" id="menu" aria-label="Navegación principal">
+        <a href="index.html"><img class="icono-blanco" src="img/iconos/inicio.svg" alt="">Inicio</a>
+        <a href="identidad.html"><img class="icono-blanco" src="img/iconos/nosotros.svg" alt="">Nosotros</a>
+        <a href="oferta-educativa.html"><img class="icono-blanco" src="img/iconos/oferta-educativa.svg" alt="">Oferta educativa</a>
+        <a href="noticias.html" class="activo" aria-current="page"><img class="icono-blanco" src="img/iconos/noticias.svg" alt="">Noticias</a>
+        <a href="vida-estudiantil.html"><img class="icono-blanco" src="img/iconos/vida-estudiantil.svg" alt="">Galería</a>
+        <a href="aspirantes.html"><img class="icono-blanco" src="img/iconos/aspirantes.svg" alt="">Aspirantes</a>
+        <a href="contacto.html"><img class="icono-blanco" src="img/iconos/contacto.svg" alt="">Contacto</a>
+        <a href="portal/" class="menu-portal"><img src="img/iconos/usuario.svg" alt="">Control escolar</a>
       </nav>
     </div>
   </header>
@@ -34,83 +37,104 @@
       <img src="img/eventos/posada-navidena.jpeg" alt="" style="object-position:center 55%;">
       <div class="contenedor">
         <h1>Noticias y eventos</h1>
-        <p>Mantente al día con los avisos, logros y acontecimientos más importantes de nuestra preparatoria.</p>
+        <p>Avisos, actividades y fechas importantes de nuestra preparatoria.</p>
       </div>
     </section>
 
     <nav class="indice" aria-label="En esta página">
       <div class="contenedor">
-        <a href="#comunicados">Comunicados y avisos</a>
+        <a href="#comunicados">Avisos</a>
         <a href="#eventos">Próximos eventos</a>
+        <a href="#actividades">Actividades</a>
         <a href="#fechas-admision">Fechas de admisión</a>
-        <a href="#logros">Actividades</a>
-        <a href="#archivo">Archivo</a>
       </div>
     </nav>
 
     <!-- NOTICIA DESTACADA -->
     <section class="banda">
       <div class="contenedor destacada">
-        <img src="img/eventos/honores-civicos.jpeg" alt="Ceremonia cívica de la preparatoria" style="object-position:center 25%;">
+        <img src="img/eventos/honores-civicos.jpeg" alt="Escolta de la preparatoria durante una ceremonia cívica" style="object-position:center 25%;">
         <div>
-          <span class="categoria">Comunidad</span><time class="meta">Ciclo 2026-2027</time>
+          <span class="categoria">Comunidad</span>
           <h2>Ceremonia cívica y honores a la bandera</h2>
-          <p>Estudiantes, docentes y personal directivo participaron en la ceremonia cívica, reforzando la identidad y los valores de nuestra comunidad.</p>
+          <p>Estudiantes, docentes y directivos participaron en la ceremonia cívica, un momento que refuerza la identidad y los valores de nuestra comunidad.</p>
         </div>
       </div>
     </section>
 
-    <!-- COMUNICADOS Y PRÓXIMOS EVENTOS -->
+    <!-- AVISOS Y PRÓXIMOS EVENTOS -->
     <section class="banda banda-suave">
       <div class="contenedor diseno-lista">
         <div id="comunicados">
-          <h2>Comunicados y avisos</h2>
+          <h2>Avisos</h2>
           <ul class="lista-enlaces">
-            <li><span><span class="categoria">Aviso</span><a href="aspirantes.html">Inscripciones y admisión</a></span><time>Ciclo 2026-2027</time></li>
-            <li><span><span class="categoria">Comunicado</span><a href="oferta-educativa.html#calendario">Calendario escolar</a></span><time>Ciclo 2026-2027</time></li>
-            <li><span><span class="categoria">Aviso</span><a href="#fechas-admision">Fechas de admisión</a></span><time>Ciclo 2026-2027</time></li>
-            <li><span><span class="categoria">Aviso</span><a href="vida-estudiantil.html">Actividades culturales y deportivas</a></span><time>Ciclo 2026-2027</time></li>
+            <li><span><span class="categoria">Admisión</span><a href="aspirantes.html">Requisitos e inscripciones</a></span></li>
+            <li><span><span class="categoria">Admisión</span><a href="#fechas-admision">Etapas y fechas del proceso</a></span></li>
+            <li><span><span class="categoria">Escolar</span><a href="oferta-educativa.html#calendario">Calendario escolar</a></span></li>
+            <li><span><span class="categoria">Cultura</span><a href="vida-estudiantil.html">Actividades culturales y cívicas</a></span></li>
           </ul>
         </div>
         <aside id="eventos">
           <h2>Próximos eventos</h2>
-          <p class="subtitulo">Las fechas de las próximas actividades se publican al inicio de cada semestre.</p>
+          <p class="subtitulo">Las fechas se publican al inicio de cada semestre.</p>
           <ul class="lista-check">
-            <li>Ceremonias cívicas y conmemorativas.</li>
-            <li>Festivales culturales y deportivos.</li>
-            <li>Graduación y cierre de ciclo escolar.</li>
+            <li>Ceremonias cívicas y conmemorativas</li>
+            <li>Festivales culturales y tradiciones</li>
+            <li>Graduación y cierre del ciclo escolar</li>
           </ul>
         </aside>
       </div>
     </section>
 
-    <!-- LOGROS ACADÉMICOS: carrusel -->
-    <section id="logros" class="banda">
+    <!-- ACTIVIDADES: carrusel -->
+    <section id="actividades" class="banda">
       <div class="contenedor encabezado-seccion">
         <div>
-          <h2>Actividades y participación</h2>
-          <p class="subtitulo">Momentos que forman parte de la vida escolar de nuestra comunidad.</p>
+          <h2>Actividades de la comunidad</h2>
+          <p class="subtitulo">Momentos que forman parte de nuestra vida escolar.</p>
         </div>
       </div>
       <div class="carrusel" data-carrusel>
         <div class="carrusel-pista">
           <article class="diap-noticia">
-            <img src="img/eventos/honores-civicos.jpeg" alt="Ceremonia cívica" loading="lazy">
-            <span class="categoria">Comunidad</span><time>Ciclo 2026-2027</time>
-            <h3>Ceremonias cívicas</h3>
-            <p>Participación de estudiantes y docentes en actos cívicos y conmemorativos.</p>
+            <img src="img/eventos/posada-navidena.jpeg" alt="" loading="lazy">
+            <div>
+              <span class="categoria">Comunidad</span>
+              <h3>Posada navideña</h3>
+              <p>Convivio de fin de año con alumnos, docentes y familias.</p>
+            </div>
           </article>
           <article class="diap-noticia">
-            <img src="img/eventos/practica-rcp.jpeg" alt="Taller de primeros auxilios" loading="lazy" style="object-position:center 30%;">
-            <span class="categoria">Taller</span><time>Ciclo 2026-2027</time>
-            <h3>Taller de primeros auxilios</h3>
-            <p>Alumnos practican maniobras de reanimación cardiopulmonar (RCP).</p>
+            <img src="img/eventos/dia-de-muertos.jpeg" alt="" loading="lazy">
+            <div>
+              <span class="categoria">Tradiciones</span>
+              <h3>Festival de Día de Muertos</h3>
+              <p>Catrinas, altares y tradiciones de la región.</p>
+            </div>
           </article>
           <article class="diap-noticia">
-            <img src="img/eventos/danza-folklorica.jpeg" alt="Muestra de danza folklórica" loading="lazy">
-            <span class="categoria">Cultura</span><time>Ciclo 2026-2027</time>
-            <h3>Muestras culturales</h3>
-            <p>Danza folklórica, música y presentaciones artísticas de nuestros alumnos.</p>
+            <img src="img/eventos/desfile-independencia.jpeg" alt="" loading="lazy" style="object-position:center 30%;">
+            <div>
+              <span class="categoria">Civismo</span>
+              <h3>Desfile del 16 de septiembre</h3>
+              <p>Participación de la preparatoria en el desfile del municipio.</p>
+            </div>
+          </article>
+          <article class="diap-noticia">
+            <img src="img/eventos/practica-rcp.jpeg" alt="" loading="lazy" style="object-position:center 30%;">
+            <div>
+              <span class="categoria">Taller</span>
+              <h3>Primeros auxilios</h3>
+              <p>Alumnos practican maniobras de reanimación cardiopulmonar (RCP).</p>
+            </div>
+          </article>
+          <article class="diap-noticia">
+            <img src="img/eventos/danza-folklorica.jpeg" alt="" loading="lazy">
+            <div>
+              <span class="categoria">Cultura</span>
+              <h3>Muestra de danza folklórica</h3>
+              <p>Bailables regionales presentados por nuestros alumnos.</p>
+            </div>
           </article>
         </div>
         <button class="flecha anterior" type="button" aria-label="Anterior">‹</button>
@@ -118,8 +142,7 @@
       </div>
     </section>
 
-    <!-- FECHAS DE ADMISIÓN: única fuente oficial de fechas del proceso.
-         La sección de Aspirantes enlaza aquí para evitar información duplicada. -->
+    <!-- FECHAS DE ADMISIÓN: única fuente oficial; Aspirantes enlaza aquí. -->
     <section id="fechas-admision" class="banda banda-suave">
       <div class="contenedor">
         <div class="encabezado-seccion">
@@ -134,64 +157,69 @@
           <li><span><span class="categoria">Etapa 2</span>Entrega de documentos</span><time>Fecha por confirmar</time></li>
           <li><span><span class="categoria">Etapa 3</span>Evaluación o entrevista</span><time>Fecha por confirmar</time></li>
           <li><span><span class="categoria">Etapa 4</span>Publicación de resultados</span><time>Fecha por confirmar</time></li>
-          <li><span><span class="categoria">Etapa 5</span>Inicio de clases</span><time>Conforme al calendario escolar</time></li>
+          <li><span><span class="categoria">Etapa 5</span>Inicio de clases</span><time>Según el calendario escolar</time></li>
         </ul>
-        <p class="subtitulo" style="margin-top:24px;">¿Tienes dudas sobre alguna fecha? Llama al <a href="tel:+522336882057">233 688 2057</a> o consulta las <a href="contacto.html#faq">preguntas frecuentes</a>.</p>
-      </div>
-    </section>
-
-    <!-- ARCHIVO DE NOTICIAS ANTERIORES -->
-    <section id="archivo" class="banda">
-      <div class="contenedor">
-        <div class="encabezado-seccion"><h2>Archivo de noticias anteriores</h2></div>
-        <p class="subtitulo">El archivo de noticias se integrará conforme se publiquen las actividades de cada ciclo escolar.</p>
+        <p class="subtitulo" style="margin-top:20px;">¿Tienes dudas sobre alguna fecha? Llama al <a href="tel:+522336882057">233 688 2057</a> o consulta las <a href="contacto.html#faq">preguntas frecuentes</a>.</p>
       </div>
     </section>
 
     <section class="cta">
-      <h2>¿Quieres recibir nuestras novedades?</h2>
-      <p>Síguenos en nuestras redes sociales o escríbenos para recibir avisos importantes.</p>
-      <a href="contacto.html" class="boton-accion">Contáctanos</a>
+      <h2>¿Quieres más información?</h2>
+      <p>Escríbenos o llámanos y con gusto te atendemos.</p>
+      <div class="cta-botones">
+        <a href="contacto.html" class="boton-accion">Contáctanos</a>
+      </div>
     </section>
 
   </main>
 
   <footer class="pie">
-    <div class="contenedor">
-      <a href="index.html" class="marca">
-        <img src="img/logos/logo-campus.png" alt="Logo">
-        <span><strong>José María Morelos y Pavón</strong><small>Incorporada a la BUAP</small></span>
-      </a>
-      <div class="pie-enlaces">
-        <a href="contacto.html">Contacto</a>
-        <a href="archivos/avisoLegal.pdf" target="_blank">Aviso legal</a>
-        <a href="archivos/politicaPrivacidad.pdf" target="_blank">Aviso de privacidad</a>
-        <a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a>
-        <a href="tel:+522336882057">233 688 2057</a>
-        <!-- Redes sociales: configura las URL en js/redes.js -->
-        <a href="#" class="red-social" data-red="facebook" aria-label="Facebook"><img src="img/redes/facebook.svg" alt="Facebook"></a>
-        <a href="#" class="red-social" data-red="gmail" aria-label="Gmail"><img src="img/redes/google-gmail-svgrepo-com.svg" alt="Gmail"></a>
-        <a href="#" class="red-social" data-red="whatsapp" aria-label="WhatsApp"><img src="img/redes/whatsapp.svg" alt="WhatsApp"></a>
+    <div class="contenedor pie-columnas">
+      <div>
+        <a href="index.html" class="marca">
+          <img src="img/logos/escudo.png" alt="" width="52" height="52">
+          <span><strong>José María Morelos y Pavón</strong><small>Preparatoria incorporada a la BUAP</small></span>
+        </a>
+        <p>Formamos jóvenes de Tlatlauquitepec y la región desde 1985.</p>
+        <!-- Redes sociales: escribe las direcciones en js/redes.js. Si una está vacía, su icono no se muestra. -->
+        <div class="pie-redes">
+          <a href="#" class="red-social" data-red="facebook" aria-label="Facebook de la preparatoria"><img class="icono-blanco" src="img/redes/facebook.svg" alt=""></a>
+          <a href="#" class="red-social" data-red="whatsapp" aria-label="WhatsApp de la preparatoria"><img class="icono-blanco" src="img/redes/whatsapp.svg" alt=""></a>
+        </div>
+      </div>
+      <nav aria-label="Secciones del sitio">
+        <h2>Secciones</h2>
+        <ul>
+          <li><a href="identidad.html">Nosotros</a></li>
+          <li><a href="oferta-educativa.html">Oferta educativa</a></li>
+          <li><a href="noticias.html">Noticias</a></li>
+          <li><a href="vida-estudiantil.html">Galería</a></li>
+          <li><a href="aspirantes.html">Aspirantes</a></li>
+          <li><a href="portal/">Control escolar</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Contacto</h2>
+        <ul>
+          <li><a href="tel:+522336882057">233 688 2057</a></li>
+          <li><a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a></li>
+          <li>Tlatlauquitepec, Puebla, México</li>
+          <li>Lunes a viernes, 8:00 a 15:00 h</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pie-legal">
+      <div class="contenedor">
+        <span>© 2026 Preparatoria José María Morelos y Pavón · Clave BUAP 8103</span>
+        <nav aria-label="Avisos legales">
+          <a href="archivos/avisoLegal.pdf" target="_blank" rel="noopener">Aviso legal</a>
+          <a href="archivos/politicaPrivacidad.pdf" target="_blank" rel="noopener">Aviso de privacidad</a>
+        </nav>
       </div>
     </div>
   </footer>
 
-  <script src="js/redes.js"></script>
-  <script src="js/sitio.js"></script>
-
-  <details class="navegacion-flotante">
-    <summary aria-label="Abrir navegación entre apartados públicos">
-      <span>Explorar apartados</span><span class="navegacion-flotante-icono" aria-hidden="true"></span>
-    </summary>
-    <nav class="navegacion-flotante-menu" aria-label="Apartados públicos">
-        <a href="index.html"><img src="img/iconos/inicio.svg" alt="" aria-hidden="true">Inicio</a>
-        <a href="identidad.html"><img src="img/iconos/nosotros.svg" alt="" aria-hidden="true">Nosotros</a>
-        <a href="oferta-educativa.html"><img src="img/iconos/oferta-educativa.svg" alt="" aria-hidden="true">Oferta educativa</a>
-        <a href="noticias.html" aria-current="page"><img src="img/iconos/noticias.svg" alt="" aria-hidden="true">Noticias</a>
-        <a href="vida-estudiantil.html"><img src="img/iconos/vida-estudiantil.svg" alt="" aria-hidden="true">Galería</a>
-        <a href="aspirantes.html"><img src="img/iconos/aspirantes.svg" alt="" aria-hidden="true">Aspirantes</a>
-        <a href="contacto.html"><img src="img/iconos/contacto.svg" alt="" aria-hidden="true">Contacto</a>
-    </nav>
-  </details>
+  <script src="js/redes.js?v=6"></script>
+  <script src="js/sitio.js?v=6"></script>
 </body>
 </html>

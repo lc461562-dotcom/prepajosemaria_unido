@@ -1,0 +1,8 @@
+Tipografías del sitio (se cargan desde css/estilos.css, sección 1).
+
+- Inter (texto): inter-regular.woff, inter-semibold.woff, inter-bold.woff
+- Lora (títulos): lora.woff
+
+Ambas se distribuyen con la licencia SIL Open Font License 1.1, que permite
+usarlas e incluirlas en sitios web. Los archivos solo contienen los caracteres
+del español para que pesen poco.

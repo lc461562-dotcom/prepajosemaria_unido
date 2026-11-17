@@ -67,7 +67,7 @@ function portal_render(string $titulo, string $seccion, string $contenido, ?arra
     global $usuario;
 
     $menu ??= menu_portal((string) $usuario['rol']);
-    $body_class = 'portal portal-demo-dashboard';
+    $body_class = 'portal portal-panel';
     $avisos = flash_tomar();
 
     require __DIR__ . '/views/layout.php';

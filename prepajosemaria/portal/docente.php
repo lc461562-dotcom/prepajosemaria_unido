@@ -44,11 +44,11 @@ $total_grupos = count(array_unique(array_map(static fn($asignacion) => (string) 
 $total_materias = count(array_unique(array_map(static fn($asignacion) => (string) ($asignacion['materias']['nombre'] ?? ''), $cargas)));
 $nombre_ciclo = (string) ($cargas[0]['grupos']['ciclos_escolares']['nombre'] ?? '—');
 
-$resumen = '<section class="demo-saludo"><div><h2>¡Hola, ' . escapar((string) ($usuario['nombre'] ?? '')) . '!</h2><p>Panel de docente · Ciclo escolar ' . escapar($nombre_ciclo) . '</p></div>'
-    . '<span class="demo-circulo">' . escapar((string) $total_grupos) . '</span></section>'
-    . '<div class="demo-metricas">'
-    . '<article class="demo-metrica"><span>Grupos asignados</span><strong>' . $total_grupos . '</strong></article>'
-    . '<article class="demo-metrica"><span>Materias</span><strong>' . $total_materias . '</strong></article>'
-    . '<article class="demo-metrica"><span>Ciclo escolar</span><strong class="demo-metrica-periodo">' . escapar($nombre_ciclo) . '</strong></article></div>';
+$resumen = '<section class="resumen-saludo"><div><h2>¡Hola, ' . escapar((string) ($usuario['nombre'] ?? '')) . '!</h2><p>Panel de docente · Ciclo escolar ' . escapar($nombre_ciclo) . '</p></div>'
+    . '<span class="resumen-circulo">' . escapar((string) $total_grupos) . '</span></section>'
+    . '<div class="resumen-cifras">'
+    . '<article class="resumen-cifra"><span>Grupos asignados</span><strong>' . $total_grupos . '</strong></article>'
+    . '<article class="resumen-cifra"><span>Materias</span><strong>' . $total_materias . '</strong></article>'
+    . '<article class="resumen-cifra"><span>Ciclo escolar</span><strong class="resumen-cifra-texto">' . escapar($nombre_ciclo) . '</strong></article></div>';
 
 portal_render('Mis grupos', 'grupos', $resumen . tarjeta('Mi carga académica', $tabla));
