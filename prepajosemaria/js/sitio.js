@@ -2,7 +2,7 @@
    js/sitio.js  ·  lo cargan todas las páginas
    Contiene: 1) menú de celular  2) portada con carrusel  3) carruseles
              4) pestañas  5) índice de página  6) formulario de contacto
-             7) redes sociales
+             7) redes sociales  8) pregunta de contacto  9) calendario de aspirantes
    Si algo falla aquí, el sitio sigue siendo legible (todo funciona sin JavaScript).
    ========================================================================== */
 (function () {
@@ -210,7 +210,71 @@
     }
   });
 
-  /* ---- 8) BOTÓN FLOTANTE DE REDES SOCIALES ---- */
+  /* ---- 8) PREGUNTA ABIERTA DE CONTACTO ---- */
+  document.querySelectorAll("[data-faq-pregunta]").forEach(function (formPregunta) {
+    formPregunta.addEventListener("submit", function (evento) {
+      evento.preventDefault();
+      var campoPregunta = formPregunta.querySelector("textarea");
+      var pregunta = campoPregunta.value.trim();
+      if (!pregunta) {
+        campoPregunta.focus();
+        return;
+      }
+      var avisoPregunta = formPregunta.querySelector(".faq-pregunta-aviso");
+      avisoPregunta.textContent = "Tu pregunta será respondida en breve.";
+      avisoPregunta.hidden = false;
+      var mensaje = encodeURIComponent("Hola, tengo esta pregunta: " + pregunta);
+      window.open("https://wa.me/522336882057?text=" + mensaje, "_blank", "noopener,noreferrer");
+    });
+  });
+
+  /* ---- 9) CALENDARIO DE FECHAS PARA ASPIRANTES ---- */
+  var calendario = document.querySelector("[data-calendario]");
+  if (calendario) {
+    var fechaCalendario = new Date(2028, 0, 1);
+    var tituloCalendario = calendario.querySelector("[data-mes-titulo]");
+    var diasCalendario = calendario.querySelector("[data-dias-calendario]");
+    var botonMesAnterior = calendario.querySelector("[data-mes-anterior]");
+    var botonMesSiguiente = calendario.querySelector("[data-mes-siguiente]");
+
+    function dibujarCalendario() {
+      var anio = fechaCalendario.getFullYear();
+      var mes = fechaCalendario.getMonth();
+      var nombreMes = new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric" }).format(fechaCalendario);
+      tituloCalendario.textContent = nombreMes.charAt(0).toLocaleUpperCase("es-MX") + nombreMes.slice(1);
+      tituloCalendario.setAttribute("aria-label", nombreMes);
+      diasCalendario.setAttribute("aria-label", "Días de " + nombreMes);
+      diasCalendario.replaceChildren();
+
+      var espaciosIniciales = (new Date(anio, mes, 1).getDay() + 6) % 7;
+      var totalDias = new Date(anio, mes + 1, 0).getDate();
+      for (var espacio = 0; espacio < espaciosIniciales; espacio++) {
+        var vacio = document.createElement("span");
+        vacio.setAttribute("aria-hidden", "true");
+        diasCalendario.appendChild(vacio);
+      }
+      for (var dia = 1; dia <= totalDias; dia++) {
+        var celda = document.createElement("span");
+        var fechaDia = new Date(anio, mes, dia);
+        celda.setAttribute("role", "gridcell");
+        celda.setAttribute("aria-label", fechaDia.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+        celda.textContent = dia;
+        diasCalendario.appendChild(celda);
+      }
+    }
+
+    botonMesAnterior.addEventListener("click", function () {
+      fechaCalendario.setMonth(fechaCalendario.getMonth() - 1);
+      dibujarCalendario();
+    });
+    botonMesSiguiente.addEventListener("click", function () {
+      fechaCalendario.setMonth(fechaCalendario.getMonth() + 1);
+      dibujarCalendario();
+    });
+    dibujarCalendario();
+  }
+
+  /* ---- 10) BOTÓN FLOTANTE DE REDES SOCIALES ---- */
   var redesFlotantes = window.REDES_FLOTANTES || {};
   var elementosRedes = [
     ["whatsapp", "WhatsApp", "img/redes/minimal/whatsapp.svg"],

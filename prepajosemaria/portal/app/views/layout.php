@@ -30,7 +30,7 @@ $nombre_usuario = $usuario !== null
   <meta name="robots" content="noindex, nofollow">
   <title><?= escapar($titulo) ?> | Control escolar · Preparatoria José María Morelos y Pavón</title>
   <link rel="icon" href="../img/logos/escudo.png">
-  <link rel="stylesheet" href="../css/estilos.css?v=6">
+  <link rel="stylesheet" href="../css/estilos.css?v=7">
   <link rel="stylesheet" href="../css/portal-app.css?v=9">
   <script src="portal.js?v=6" defer></script>
 </head>

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0B2545">
   <title>Contacto | Preparatoria José María Morelos y Pavón</title>
   <link rel="icon" href="img/logos/escudo.png">
-  <link rel="stylesheet" href="css/estilos.css?v=10">
+  <link rel="stylesheet" href="css/estilos.css?v=13">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -149,7 +149,7 @@
     </section>
 
     <!-- PREGUNTAS FRECUENTES -->
-    <section id="faq" class="banda">
+    <section id="faq" class="banda preguntas-frecuentes">
       <div class="contenedor">
         <div class="encabezado-seccion"><h2>Preguntas frecuentes</h2></div>
         <div class="acordeon">
@@ -176,6 +176,15 @@
           <details>
             <summary>¿Puedo visitar la escuela antes de inscribirme?</summary>
             <p>Claro. Escríbenos o llámanos para acordar tu visita.</p>
+          </details>
+          <details open>
+            <summary>¿Otra pregunta?</summary>
+            <form class="faq-pregunta-form" data-faq-pregunta>
+              <label for="faq-pregunta">Escribe tu pregunta</label>
+              <textarea id="faq-pregunta" name="pregunta" placeholder="Escribe tu pregunta..." required></textarea>
+              <button type="submit" class="boton-accion">Enviar</button>
+              <p class="faq-pregunta-aviso" role="status" hidden></p>
+            </form>
           </details>
         </div>
       </div>
@@ -230,6 +239,6 @@
   </footer>
 
   <script src="js/redes.js?v=7"></script>
-  <script src="js/sitio.js?v=8"></script>
+  <script src="js/sitio.js?v=11"></script>
 </body>
 </html>

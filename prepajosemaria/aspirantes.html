@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0B2545">
   <title>Aspirantes | Preparatoria José María Morelos y Pavón</title>
   <link rel="icon" href="img/logos/escudo.png">
-  <link rel="stylesheet" href="css/estilos.css?v=10">
+  <link rel="stylesheet" href="css/estilos.css?v=13">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -47,7 +47,6 @@
         <a href="#proceso">Proceso de inscripción</a>
         <a href="#documentos">Documentos</a>
         <a href="#fechas">Fechas</a>
-        <a href="#informes">Informes</a>
       </div>
     </nav>
 
@@ -109,9 +108,9 @@
       </div>
     </section>
 
-    <!-- FECHAS E INFORMES -->
+    <!-- FECHAS -->
     <section id="fechas" class="banda banda-suave">
-      <div class="contenedor diseno-lista">
+      <div class="contenedor diseno-lista fechas-admision">
         <div>
           <h2>Fechas importantes</h2>
           <p class="subtitulo">Las fechas del proceso se publican al inicio de cada ciclo escolar en la sección de Noticias.</p>
@@ -124,15 +123,20 @@
           </ul>
           <a href="noticias.html#fechas-admision" class="boton">Ver fechas de admisión</a>
         </div>
-        <div id="informes">
-          <h2>Informes</h2>
-          <p class="subtitulo">Resolvemos tus dudas sobre admisión, costos y horarios.</p>
-          <ul class="datos-contacto">
-            <li><span class="icono-caja"><img class="icono" src="img/iconos/telefono.svg" alt=""></span><div><span>Teléfono</span><a href="tel:+522336882057">233 688 2057</a></div></li>
-            <li><span class="icono-caja"><img class="icono" src="img/iconos/correo.svg" alt=""></span><div><span>Correo electrónico</span><a href="mailto:preparatoria.morelos8103@gmail.com">preparatoria.morelos8103@gmail.com</a></div></li>
-            <li><span class="icono-caja"><img class="icono" src="img/iconos/reloj.svg" alt=""></span><div><span>Horario de atención</span><strong>Lunes a viernes, 8:00 a 15:00 h</strong></div></li>
-            <li><span class="icono-caja"><img class="icono" src="img/iconos/ubicacion.svg" alt=""></span><div><span>Dirección</span><strong>Tlatlauquitepec, Puebla, México</strong></div></li>
-          </ul>
+        <div class="calendario" data-calendario aria-label="Calendario de fechas importantes">
+          <div class="calendario-cabecera">
+            <button type="button" class="calendario-flecha" data-mes-anterior aria-label="Mes anterior">‹</button>
+            <h3 data-mes-titulo>Enero 2028</h3>
+            <button type="button" class="calendario-flecha" data-mes-siguiente aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="calendario-semana" aria-hidden="true">
+            <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+          </div>
+          <div class="calendario-dias" data-dias-calendario role="grid" aria-label="Días de enero de 2028">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+            <span role="gridcell">1</span><span role="gridcell">2</span><span role="gridcell">3</span><span role="gridcell">4</span><span role="gridcell">5</span><span role="gridcell">6</span><span role="gridcell">7</span><span role="gridcell">8</span><span role="gridcell">9</span>
+            <span role="gridcell">10</span><span role="gridcell">11</span><span role="gridcell">12</span><span role="gridcell">13</span><span role="gridcell">14</span><span role="gridcell">15</span><span role="gridcell">16</span><span role="gridcell">17</span><span role="gridcell">18</span><span role="gridcell">19</span><span role="gridcell">20</span><span role="gridcell">21</span><span role="gridcell">22</span><span role="gridcell">23</span><span role="gridcell">24</span><span role="gridcell">25</span><span role="gridcell">26</span><span role="gridcell">27</span><span role="gridcell">28</span><span role="gridcell">29</span><span role="gridcell">30</span><span role="gridcell">31</span>
+          </div>
         </div>
       </div>
     </section>
@@ -195,6 +199,6 @@
   </footer>
 
   <script src="js/redes.js?v=7"></script>
-  <script src="js/sitio.js?v=8"></script>
+  <script src="js/sitio.js?v=9"></script>
 </body>
 </html>
