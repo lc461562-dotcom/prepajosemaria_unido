@@ -1,10 +1,3 @@
-/* ==========================================================================
-   js/sitio.js  ·  lo cargan todas las páginas
-   Contiene: 1) menú de celular  2) portada con carrusel  3) carruseles
-             4) pestañas  5) índice de página  6) formulario de contacto
-             7) redes sociales  8) pregunta de contacto  9) calendario de aspirantes
-   Si algo falla aquí, el sitio sigue siendo legible (todo funciona sin JavaScript).
-   ========================================================================== */
 (function () {
   "use strict";
 
@@ -24,10 +17,7 @@
     });
   }
 
-  /* ---- 1b) ALTO REAL DEL ENCABEZADO ----
-     El índice de la página se pega justo debajo del encabezado. Si el alto
-     cambia (menú abierto, zoom, pantalla angosta), el índice quedaría tapado;
-     por eso se mide el encabezado y se guarda en --alto-encabezado. */
+
   var encabezado = document.querySelector(".encabezado");
   if (encabezado) {
     var medirEncabezado = function () {
@@ -72,10 +62,7 @@
     ir(0); reiniciar();
   });
 
-  /* ---- 3) CARRUSELES DE DESLIZAR ----
-     Avanzan solos y despacio. Se detienen mientras el mouse está encima
-     o mientras alguien usa el teclado. La velocidad se cambia con
-     data-auto="8000" (milisegundos) en el HTML. */
+  /* ---- 3) CARRUSELES DE DESLIZAR ----*/
   document.querySelectorAll("[data-carrusel]").forEach(function (carrusel) {
     var pista = carrusel.querySelector(".carrusel-pista");
     var ant = carrusel.querySelector(".anterior");
@@ -196,8 +183,7 @@
     });
   }
 
-  /* ---- 7) REDES SOCIALES ----
-     Las URL se configuran en js/redes.js. Si una está vacía, su icono se oculta. */
+  /* ---- 7) REDES SOCIALES ---- */
   var redes = window.REDES || {};
   document.querySelectorAll(".red-social[data-red]").forEach(function (a) {
     var url = redes[a.getAttribute("data-red")];
