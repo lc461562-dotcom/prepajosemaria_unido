@@ -1083,3 +1083,127 @@ body.portal {
 .est-justificada {
   color: #1E40AF;
 }
+
+/* ==========================================================================
+   ESTILO SIMPLE (dic. 2026)
+   Quita adornos del portal: óvalos, líneas de color arriba de las tarjetas,
+   degradados, encabezados de tabla con fondo y botones rellenos dentro de
+   las tablas. Para regresar al diseño anterior basta con borrar este bloque.
+   ========================================================================== */
+
+/* Tarjetas: solo borde gris, sin línea de color ni sombra */
+.panel-tarjeta,
+.acceso-tarjeta {
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.portal-menu {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.portal-menu-enlace.activo,
+.portal-menu-enlace.activo span {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--texto-claro);
+  font-weight: 700;
+}
+
+.portal-menu-enlace.activo span {
+  background: none;
+}
+
+.resumen-saludo {
+  border-radius: 6px;
+  background: var(--marino);
+}
+
+.resumen-cifra {
+  border-radius: 6px;
+}
+
+/* Tablas: encabezado sin fondo, solo una línea debajo */
+.tabla-scroll {
+  border-radius: 0;
+}
+
+.tabla-panel th {
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--marino);
+  background: none;
+  color: var(--texto);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tabla-panel tbody tr:hover {
+  background: none;
+}
+
+.tabla-panel tfoot th {
+  border-bottom: 0;
+  background: none;
+}
+
+/* Estados y etiquetas: solo texto de color, sin óvalo */
+.estado,
+.etiqueta-activa,
+.titulo-periodo span {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 700;
+}
+
+.estado,
+.estado-descartado {
+  color: var(--texto-suave);
+}
+
+.etiqueta-activa,
+.estado-ok,
+.estado-inscrito {
+  background: none;
+  color: var(--ok-texto);
+}
+
+.estado-nuevo {
+  background: none;
+  color: var(--azul);
+}
+
+.estado-riesgo {
+  background: none;
+  color: var(--error-texto);
+}
+
+.estado-descartado {
+  background: none;
+}
+
+.titulo-periodo span {
+  color: var(--marino);
+}
+
+/* Pase de lista: todas las opciones en el mismo color; la elegida en negritas */
+.opcion-estado,
+.est-falta,
+.est-retardo,
+.est-justificada {
+  color: var(--texto);
+}
+
+.opcion-estado input {
+  accent-color: var(--marino);
+}
+
+.opcion-estado:has(input:checked) {
+  font-weight: 700;
+}
+
+.pestanas a.activo {
+  border-bottom-color: var(--marino);
+}

@@ -2676,3 +2676,20 @@ html.js .tabs-anio .tab-panel:not([hidden]) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   ESTILO SIMPLE (dic. 2026)
+   Las etiquetas de una sola palabra (.categoria) se muestran solo como
+   texto resaltado, sin el óvalo de fondo. Para regresar al diseño anterior
+   basta con borrar este bloque.
+   ========================================================================== */
+.categoria {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--azul);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
